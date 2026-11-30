@@ -1,30 +1,30 @@
 {
   "current": {
     "verdict": "YES",
-    "score": 67.55,
-    "rawSentiment": 0.3009,
-    "totalArticles": 480,
-    "positiveCount": 270,
-    "negativeCount": 123,
-    "neutralCount": 87,
-    "positiveContribution": 29809.49,
-    "negativeContribution": -14321.07,
-    "neutralContribution": -3766.44,
+    "score": 68.76,
+    "rawSentiment": 0.3314,
+    "totalArticles": 486,
+    "positiveCount": 281,
+    "negativeCount": 119,
+    "neutralCount": 86,
+    "positiveContribution": 31581.23,
+    "negativeContribution": -14350.96,
+    "neutralContribution": -3886.52,
     "windowMonths": 12,
-    "exportedAt": "2026-11-22T23:04:34.055938"
+    "exportedAt": "2026-11-30T15:40:23.910939"
   },
   "permanent": {
-    "score": 61.09,
+    "score": 61.5,
     "verdict": "YES",
-    "totalArticles": 1373,
-    "positiveCount": 681,
-    "negativeCount": 440,
-    "neutralCount": 252
+    "totalArticles": 1394,
+    "positiveCount": 698,
+    "negativeCount": 443,
+    "neutralCount": 253
   },
   "pipeline": {
-    "totalUrls": 36147,
-    "scraped": 14206,
-    "relevant": 1422,
-    "analyzed": 3003
+    "totalUrls": 36522,
+    "scraped": 14333,
+    "relevant": 1443,
+    "analyzed": 3024
   }
 }

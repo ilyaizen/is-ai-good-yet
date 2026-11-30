@@ -59649,6 +59649,49 @@
       }
     }
   },
+  "50553225": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.99,
+        "reasoning": "First-person experience with AI tools, detailed workflow, personal impact."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1899,
+        "output_tokens": 155,
+        "total_tokens": 2054,
+        "inference_time_ms": 399.1,
+        "tokens_per_second": 388.4,
+        "prompt_chars": 3965,
+        "timestamp": "2026-11-30T13:34:43.333236+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI massively accelerated reverse engineering, slashing years of work to weeks.",
+        "quotes": [
+          "\"With the cheap accesibility to smart LLM tools in these days, this hobby took dramatic turn for me.\"",
+          "\"I was able to achieve such crazy reverse engineering succeses, in the last 6 months, which would take me years each on its own, if done by hands.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:18.177110+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2575,
+        "output_tokens": 180,
+        "total_tokens": 2755,
+        "inference_time_ms": 437.6,
+        "tokens_per_second": 411.4,
+        "prompt_chars": 7961,
+        "timestamp": "2026-11-30T13:36:18.177110+00:00"
+      }
+    }
+  },
   "50579331": {
     "prefilter": {
       "response": {
@@ -59731,6 +59774,866 @@
         "tokens_per_second": 319.1,
         "prompt_chars": 7974,
         "timestamp": "2026-11-22T16:23:45.965658+00:00"
+      }
+    }
+  },
+  "50601280": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and personal evaluation of AI model performance."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1920,
+        "output_tokens": 184,
+        "total_tokens": 2104,
+        "inference_time_ms": 403.3,
+        "tokens_per_second": 456.2,
+        "prompt_chars": 3985,
+        "timestamp": "2026-11-30T13:34:28.237413+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "reject": false,
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Astra outperforms human code-golf records but still needs better efficiency and consistency.",
+        "quotes": [
+          "I'm impressed by how far language models have come, especially when I look at some of Astra's solutions.",
+          "There's still plenty of room to improve."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:16.033946+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2645,
+        "output_tokens": 113,
+        "total_tokens": 2758,
+        "inference_time_ms": 367.9,
+        "tokens_per_second": 307.1,
+        "prompt_chars": 7976,
+        "timestamp": "2026-11-30T13:36:16.033946+00:00"
+      }
+    }
+  },
+  "50676390": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Contains empirical study with clear findings on Claude Code."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1943,
+        "output_tokens": 182,
+        "total_tokens": 2125,
+        "inference_time_ms": 547.8,
+        "tokens_per_second": 332.2,
+        "prompt_chars": 3970,
+        "timestamp": "2026-11-30T13:34:22.285903+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "uncertain",
+        "topic": "evaluation",
+        "summary": "Task framing raises turns and costs; quality mostly unchanged—research shows mixed impact on Claude Code.",
+        "quotes": [
+          "Claude Code took more turns on both tasks, and the kernel runs took longer.",
+          "The quality gap varied across experimental runs, while the increase in execution cost was more consistent."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:15.101034+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2651,
+        "output_tokens": 143,
+        "total_tokens": 2794,
+        "inference_time_ms": 417.9,
+        "tokens_per_second": 342.2,
+        "prompt_chars": 7978,
+        "timestamp": "2026-11-30T13:36:15.101034+00:00"
+      }
+    }
+  },
+  "50627340": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and opinion about using AI coding tool."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1930,
+        "output_tokens": 201,
+        "total_tokens": 2131,
+        "inference_time_ms": 413.4,
+        "tokens_per_second": 486.3,
+        "prompt_chars": 3988,
+        "timestamp": "2026-11-30T13:34:21.592133+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "toil",
+        "trajectory": "pessimistic",
+        "topic": "evaluation",
+        "summary": "Claude Code is handy but corporate restrictions choke it, leaving the developer stuck and frustrated.",
+        "quotes": [
+          "\"The robot went on to explain that it would not help me work around the challenge.\"",
+          "\"I want my robot to work for me and have my best interests in mind, not the interests of US corporate copyright holders.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:14.559907+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2024,
+        "output_tokens": 289,
+        "total_tokens": 2313,
+        "inference_time_ms": 554.0,
+        "tokens_per_second": 521.7,
+        "prompt_chars": 5171,
+        "timestamp": "2026-11-30T13:36:14.559907+00:00"
+      }
+    }
+  },
+  "50611593": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.92,
+        "reasoning": "Includes empirical results showing AI tool speedup and correctness, qualifying as research findings."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1964,
+        "output_tokens": 301,
+        "total_tokens": 2265,
+        "inference_time_ms": 657.5,
+        "tokens_per_second": 457.8,
+        "prompt_chars": 3975,
+        "timestamp": "2026-11-30T13:34:56.919466+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Agentic Algorithm Engineering delivers massive speedups with correctness guarantees, truly game‑changing for performance‑critical code.",
+        "quotes": [
+          "8.9x faster every cut unchanged v2.0",
+          "3.9x faster partition quality unchanged v3.26",
+          "Every kept change was checked against the original output"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:26.248119+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1917,
+        "output_tokens": 164,
+        "total_tokens": 2081,
+        "inference_time_ms": 1542.1,
+        "tokens_per_second": 106.4,
+        "prompt_chars": 4595,
+        "timestamp": "2026-11-30T13:36:26.248119+00:00"
+      }
+    }
+  },
+  "50667452": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person dev experience using Claude for reverse-engineering and updates."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1965,
+        "output_tokens": 217,
+        "total_tokens": 2182,
+        "inference_time_ms": 430.4,
+        "tokens_per_second": 504.2,
+        "prompt_chars": 3985,
+        "timestamp": "2026-11-30T13:35:07.958252+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude drastically speeds up reverse‑engineering and feature work, but still requires human oversight.",
+        "quotes": [
+          "AI assisted coding got good – and it had in its training data all the documentation I’d built and restored for the platform.",
+          "the fact that Claude knows my passion project as well as I do has been an incredible accelerator."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:29.087036+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2537,
+        "output_tokens": 255,
+        "total_tokens": 2792,
+        "inference_time_ms": 613.2,
+        "tokens_per_second": 415.8,
+        "prompt_chars": 7512,
+        "timestamp": "2026-11-30T13:36:29.087036+00:00"
+      }
+    }
+  },
+  "50684534": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person developer experience with AI model on custom OS, includes personal benchmarks."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2155,
+        "output_tokens": 171,
+        "total_tokens": 2326,
+        "inference_time_ms": 803.0,
+        "tokens_per_second": 213.0,
+        "prompt_chars": 3979,
+        "timestamp": "2026-11-30T13:35:56.913457+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "A 24‑KB bare‑metal OS gives LLMs up to 54% faster performance—a niche, high‑impact productivity boost.",
+        "quotes": [
+          "\"runs up to 54% faster than native Linux llama.cpp\"",
+          "\"boots in 74 to 94 ms straight into 64‑bit Long Mode\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:42.120430+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2063,
+        "output_tokens": 227,
+        "total_tokens": 2290,
+        "inference_time_ms": 641.5,
+        "tokens_per_second": 353.9,
+        "prompt_chars": 4333,
+        "timestamp": "2026-11-30T13:36:42.120430+00:00"
+      }
+    }
+  },
+  "50639698": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and opinion on AI tools, discussing personal use and outcomes."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1905,
+        "output_tokens": 106,
+        "total_tokens": 2011,
+        "inference_time_ms": 338.1,
+        "tokens_per_second": 313.6,
+        "prompt_chars": 3985,
+        "timestamp": "2026-11-30T13:34:30.366310+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI amplifies smart engineers’ productivity, but leadership misuse threatens reliability.",
+        "quotes": [
+          "\"LLMs amplify who you already are. Deeply curious, caring people can dramatically amplify what they produce and how thoroughly they understand it.\"",
+          "\"I use these tools every day on systems where bugs cost significant sums of money or wedge production queues, and my experience has been almost the exact opposite.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:17.270899+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2539,
+        "output_tokens": 259,
+        "total_tokens": 2798,
+        "inference_time_ms": 527.7,
+        "tokens_per_second": 490.8,
+        "prompt_chars": 7970,
+        "timestamp": "2026-11-30T13:36:17.270899+00:00"
+      }
+    }
+  },
+  "50693617": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person build story, personal experience, and opinion about AI agents."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1940,
+        "output_tokens": 183,
+        "total_tokens": 2123,
+        "inference_time_ms": 444.0,
+        "tokens_per_second": 412.2,
+        "prompt_chars": 3976,
+        "timestamp": "2026-11-30T13:34:50.844674+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "workflow",
+        "summary": "Self‑hosted agent factory delivers game‑changing workflow automation and frees devs from laptops.",
+        "quotes": [
+          "I am very happy to see when my agent bot reacts to my PR comments, is able to fix PR checks that failed, close issues, create issues, or run periodic jobs.",
+          "I would have never even though of attempting to build something like this without AI, as it would take enormous amounts of free evenings, which would simply make me lose motivation half way."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:23.736649+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2662,
+        "output_tokens": 224,
+        "total_tokens": 2886,
+        "inference_time_ms": 4391.0,
+        "tokens_per_second": 51.0,
+        "prompt_chars": 7978,
+        "timestamp": "2026-11-30T13:36:23.736649+00:00"
+      }
+    }
+  },
+  "50671220": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience, evaluation, and clear performance findings about AI coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1920,
+        "output_tokens": 129,
+        "total_tokens": 2049,
+        "inference_time_ms": 349.0,
+        "tokens_per_second": 369.7,
+        "prompt_chars": 3984,
+        "timestamp": "2026-11-30T13:36:07.815855+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Opus 5.5 delivers massive speed gains, turning Rust code into near‑hardware‑limit performance, albeit with some cost and harness friction.",
+        "quotes": [
+          "I paid the $20/mo to try out Opus 5.5...results were impressive enough that I paid the $100/mo to get more usage quota.",
+          "My Rust software that I had already optimized with GPT‑6.1 Astra now achieves a cumulative 4x speedup on average with much lower memory utilization, and this was reproducible across multiple projects."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:39:35.723475+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2660,
+        "output_tokens": 221,
+        "total_tokens": 2881,
+        "inference_time_ms": 14879.6,
+        "tokens_per_second": 14.9,
+        "prompt_chars": 7972,
+        "timestamp": "2026-11-30T13:39:35.723475+00:00"
+      }
+    }
+  },
+  "50657265": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person performance evaluation and personal usage details."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2018,
+        "output_tokens": 199,
+        "total_tokens": 2217,
+        "inference_time_ms": 421.5,
+        "tokens_per_second": 472.1,
+        "prompt_chars": 3976,
+        "timestamp": "2026-11-30T13:34:29.931967+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "rdna-boosts gives a solid 50% speed lift for AMD GPUs, a practical upgrade rather than a breakthrough.",
+        "quotes": [
+          "I recommend using llama-cpp-rdna-boosts if you have an AMD graphics card. It’s lean, and increased my token generation from 35 to 55 tokens/second, and my prefill from 700 to 1300 tokens per second.",
+          "The rdna-boosts repo is a set of small patches that are applied to base llama.cpp."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:16.632739+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1941,
+        "output_tokens": 229,
+        "total_tokens": 2170,
+        "inference_time_ms": 473.6,
+        "tokens_per_second": 483.5,
+        "prompt_chars": 4391,
+        "timestamp": "2026-11-30T13:36:16.632739+00:00"
+      }
+    }
+  },
+  "50657452": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.8,
+        "reasoning": "Developer expresses personal opinion on AI coding tools affecting careers."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1880,
+        "output_tokens": 288,
+        "total_tokens": 2168,
+        "inference_time_ms": 506.9,
+        "tokens_per_second": 568.1,
+        "prompt_chars": 3971,
+        "timestamp": "2026-11-30T13:35:37.421988+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "hazard",
+        "trajectory": "pessimistic",
+        "topic": "workflow",
+        "summary": "AI coding threatens developer careers, devaluing skills and lowering pay, author sees it as a net harm with bleak outlook.",
+        "quotes": [
+          "The prospects of software development as a field and as a career are inversely proportional to the success of Large Language Models in coding.",
+          "If software development, or specific subtypes such as web dev, gets redefined in the marketplace as “unskilled”, then we lose our bargaining power in the job market and pay gets pushed down even more."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:35.986317+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2517,
+        "output_tokens": 445,
+        "total_tokens": 2962,
+        "inference_time_ms": 1007.4,
+        "tokens_per_second": 441.7,
+        "prompt_chars": 7972,
+        "timestamp": "2026-11-30T13:36:35.986317+00:00"
+      }
+    }
+  },
+  "50660180": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and opinion on using AI for infrastructure coding."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1869,
+        "output_tokens": 144,
+        "total_tokens": 2013,
+        "inference_time_ms": 361.2,
+        "tokens_per_second": 398.7,
+        "prompt_chars": 3969,
+        "timestamp": "2026-11-30T13:34:21.087434+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI cuts friction, boosts experimentation, but still needs oversight and maintenance.",
+        "quotes": [
+          "\"With the help of AI, I’m now making much more extensive use of NixOS on my home server.\",\"Even with the help of AI, it still took me half a day when I set it up a few months ago. Without AI, it would probably have taken me at least a week.\",\"I now have less tedious work to do every time I want to change something or update a service.\n"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:13.576916+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2503,
+        "output_tokens": 198,
+        "total_tokens": 2701,
+        "inference_time_ms": 656.1,
+        "tokens_per_second": 301.8,
+        "prompt_chars": 7977,
+        "timestamp": "2026-11-30T13:36:13.576916+00:00"
+      }
+    }
+  },
+  "50692234": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.8,
+        "reasoning": "Personal opinion on AI’s impact on software, not a product announcement or tutorial."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1932,
+        "output_tokens": 916,
+        "total_tokens": 2848,
+        "inference_time_ms": 1227.1,
+        "tokens_per_second": 746.5,
+        "prompt_chars": 3972,
+        "timestamp": "2026-11-30T13:35:29.900350+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "toil",
+        "trajectory": "pessimistic",
+        "topic": "workflow",
+        "summary": "AI-driven tools are eroding the craft, forcing a chaotic shift where developers lose control and value is compromised.",
+        "quotes": [
+          "Putting your claude artifacts on your start menu or dock has lowered the barrier of entry for personal software to basically zero.",
+          "Personal Software Is Dead And by ‘personal software’ … I mean ‘software used by less than 5 people’. This could be you, or it could be a simple tool for a few friends."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:34.400281+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1927,
+        "output_tokens": 230,
+        "total_tokens": 2157,
+        "inference_time_ms": 1497.5,
+        "tokens_per_second": 153.6,
+        "prompt_chars": 4787,
+        "timestamp": "2026-11-30T13:36:34.400281+00:00"
+      }
+    }
+  },
+  "50618513": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person team experience with clear findings on PR metrics."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1904,
+        "output_tokens": 323,
+        "total_tokens": 2227,
+        "inference_time_ms": 536.7,
+        "tokens_per_second": 601.8,
+        "prompt_chars": 3970,
+        "timestamp": "2026-11-30T13:35:09.035794+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude Ship slashes PR cycle time, doubling merges and cutting reverts, a game‑changing productivity boost.",
+        "quotes": [
+          "'merged PRs more than doubled from June to September while the share reverted fell by more than 40%'",
+          "'Goal: ship code as fast as teams write it.'"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:29.684324+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1995,
+        "output_tokens": 173,
+        "total_tokens": 2168,
+        "inference_time_ms": 496.0,
+        "tokens_per_second": 348.8,
+        "prompt_chars": 5316,
+        "timestamp": "2026-11-30T13:36:29.684324+00:00"
+      }
+    }
+  },
+  "50624446": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience using Claude to port Rockbox, includes personal anecdotes and results."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2029,
+        "output_tokens": 314,
+        "total_tokens": 2343,
+        "inference_time_ms": 583.6,
+        "tokens_per_second": 538.0,
+        "prompt_chars": 3946,
+        "timestamp": "2026-11-30T13:34:45.692645+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude turned a $9 MP3 hack into a fully automated porting workflow, saving time while still requiring occasional human oversight.",
+        "quotes": [
+          "“Claude was able to get Rockbox running on another MP3 player (TS47) in 4 hours.”",
+          "“Most of the development of this project happened while I was asleep.”"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:18.833026+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2812,
+        "output_tokens": 229,
+        "total_tokens": 3041,
+        "inference_time_ms": 573.7,
+        "tokens_per_second": 399.2,
+        "prompt_chars": 7972,
+        "timestamp": "2026-11-30T13:36:18.833026+00:00"
+      }
+    }
+  },
+  "50615520": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Contains empirical research with clear findings on AI coding tool effectiveness."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2003,
+        "output_tokens": 279,
+        "total_tokens": 2282,
+        "inference_time_ms": 529.3,
+        "tokens_per_second": 527.1,
+        "prompt_chars": 3973,
+        "timestamp": "2026-11-30T13:35:22.553183+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "evaluation",
+        "summary": "Tree and ID clicks help weak models, but no benefit for top models—useful only in specific contexts.",
+        "quotes": [
+          "\"For weaker models, ID clicks boosted performance on top of the tree.\",\"For the three strongest models, neither step made a difference.\"]"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:31.415607+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2923,
+        "output_tokens": 231,
+        "total_tokens": 3154,
+        "inference_time_ms": 632.0,
+        "tokens_per_second": 365.5,
+        "prompt_chars": 7970,
+        "timestamp": "2026-11-30T13:36:31.415607+00:00"
+      }
+    }
+  },
+  "50645541": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience and opinion about multiagent coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1880,
+        "output_tokens": 173,
+        "total_tokens": 2053,
+        "inference_time_ms": 421.0,
+        "tokens_per_second": 410.9,
+        "prompt_chars": 3979,
+        "timestamp": "2026-11-30T13:35:11.180790+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Multi‑agent coding boosts productivity but needs mature tooling; author sees Grimm as promising but not yet definitive.",
+        "quotes": [
+          "\"I have taken to LLMs like a duck to water… It has greatly increased my productivity\"",
+          "\"I swiftly fell in love with Grimm… It seemed a valuable enough experiment to talk about.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:30.662681+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2514,
+        "output_tokens": 149,
+        "total_tokens": 2663,
+        "inference_time_ms": 536.4,
+        "tokens_per_second": 277.8,
+        "prompt_chars": 7970,
+        "timestamp": "2026-11-30T13:36:30.662681+00:00"
+      }
+    }
+  },
+  "50681407": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person account of using Claude Code for painting, with personal experience and cost details."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2022,
+        "output_tokens": 189,
+        "total_tokens": 2211,
+        "inference_time_ms": 954.1,
+        "tokens_per_second": 198.1,
+        "prompt_chars": 3959,
+        "timestamp": "2026-11-30T13:35:47.365902+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude Code produced a high‑quality painting but at steep cost; the process is powerful yet expensive.",
+        "quotes": [
+          "“the whole thing in a minute and a half: every note I sent, every iteration that followed, and the running cost.”",
+          "“That Friday afternoon five agents were each writing a painter from scratch at the same time, then five more were reworking the winner, and the bill stood at $634.”"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:39.658465+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2782,
+        "output_tokens": 220,
+        "total_tokens": 3002,
+        "inference_time_ms": 890.1,
+        "tokens_per_second": 247.2,
+        "prompt_chars": 7973,
+        "timestamp": "2026-11-30T13:36:39.658465+00:00"
+      }
+    }
+  },
+  "50646357": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person developer experience with AI, clear outcomes and findings."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1895,
+        "output_tokens": 199,
+        "total_tokens": 2094,
+        "inference_time_ms": 507.5,
+        "tokens_per_second": 392.1,
+        "prompt_chars": 3982,
+        "timestamp": "2026-11-30T13:35:38.848152+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "workflow",
+        "summary": "Claude-enabled migration proved practical, but verification became the new bottleneck; overall workflow improved but requires careful loop design.",
+        "quotes": [
+          "\"Agents kept the new ship in step as the old one changed, and we kept checking that the two behaved the same.\"",
+          "\"Verification is how you earn confidence. In math, we use a proof assistant to verify that each step of a proof Claude wrote is valid.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:36.563461+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2520,
+        "output_tokens": 124,
+        "total_tokens": 2644,
+        "inference_time_ms": 451.0,
+        "tokens_per_second": 274.9,
+        "prompt_chars": 7971,
+        "timestamp": "2026-11-30T13:36:36.563461+00:00"
+      }
+    }
+  },
+  "50691356": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience and opinion about AI coding tool performance."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1412,
+        "output_tokens": 151,
+        "total_tokens": 1563,
+        "inference_time_ms": 339.9,
+        "tokens_per_second": 444.2,
+        "prompt_chars": 1430,
+        "timestamp": "2026-11-30T13:36:06.234397+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "quality",
+        "summary": "GPT‑6.2 struggles with goal‑seeking, causing frustration; MAI is better but still requires human checks.",
+        "quotes": [
+          "‘gpt‑6.2‑sol is much worse at goal seeking and instruction following…extremely frustrating’",
+          "‘ma‑i reviews and makeovers have been going so far–even in my relatively small sample’"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-11-30T13:36:43.429968+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1246,
+        "output_tokens": 289,
+        "total_tokens": 1535,
+        "inference_time_ms": 1192.7,
+        "tokens_per_second": 242.3,
+        "prompt_chars": 1430,
+        "timestamp": "2026-11-30T13:36:43.429968+00:00"
       }
     }
   }

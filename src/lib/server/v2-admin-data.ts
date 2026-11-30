@@ -1,6 +1,7 @@
 import Database from "better-sqlite3"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { isFiniteNumber, isJsonArray, isJsonObject, isString, type JsonField, type JsonObject, type JsonValue } from "$lib/json"
 import { getPipelineStoragePaths } from "$lib/server/pipeline-storage"
 
 export interface V2RunMetrics {
@@ -20,10 +21,10 @@ export interface V2AnalysisRun {
   promptHash: string
   inputHash: string
   model: string
-  parameters: Record<string, unknown>
+  parameters: JsonObject
   reasonCode: string | null
   reason: string | null
-  result: Record<string, unknown>
+  result: JsonObject
   metrics: V2RunMetrics
   analyzedAt: string
 }
@@ -61,7 +62,7 @@ export interface V2AdminSelectedComment {
   selectionRank: number
   selectionReason: string
   analysisStatus: string | null
-  analysisResult: Record<string, unknown>
+  analysisResult: JsonObject
 }
 
 export interface V2AdminStoryDetails {
@@ -146,11 +147,11 @@ function emptyData(): V2AdminData {
   }
 }
 
-function parseObject(value: string | null | undefined): Record<string, unknown> {
+function parseObject(value: string | null | undefined): JsonObject {
   if (!value) return {}
   try {
-    const parsed = JSON.parse(value) as unknown
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {}
+    const parsed: JsonValue = JSON.parse(value)
+    return isJsonObject(parsed) ? parsed : {}
   } catch {
     return {}
   }
@@ -159,15 +160,15 @@ function parseObject(value: string | null | undefined): Record<string, unknown> 
 function parseStrings(value: string | null | undefined): string[] {
   if (!value) return []
   try {
-    const parsed = JSON.parse(value) as unknown
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : []
+    const parsed: JsonValue = JSON.parse(value)
+    return isJsonArray(parsed) ? parsed.filter(isString) : []
   } catch {
     return []
   }
 }
 
-function finiteNumber(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : 0
+function finiteNumber(value: JsonField): number {
+  return isFiniteNumber(value) ? value : 0
 }
 
 /**
@@ -210,7 +211,7 @@ function mapAnalysis(row: AnalysisRow): V2AnalysisRun {
   }
 }
 
-const REQUIRED_V2_COLUMNS: Record<string, readonly string[]> = {
+const REQUIRED_V2_COLUMNS = {
   v2_prefilter_decisions: ["hn_story_id", "eligible", "scopes_json", "reason_code", "reason", "model", "decided_at"],
   v2_analysis_runs: [
     "hn_story_id",
@@ -260,12 +261,14 @@ const REQUIRED_V2_COLUMNS: Record<string, readonly string[]> = {
 }
 
 function hasCompatibleV2Schema(db: Database.Database): boolean {
+  // SAFETY: sqlite_master always has a TEXT `name` column; the query selects only that column.
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'v2_%'").all() as Array<{
     name: string
   }>
   const names = new Set(tables.map((row) => row.name))
   return Object.entries(REQUIRED_V2_COLUMNS).every(([table, requiredColumns]) => {
     if (!names.has(table)) return false
+    // SAFETY: PRAGMA table_info returns one row per column with a TEXT `name` field (SQLite built-in).
     const columns = db.prepare(`PRAGMA table_info("${table}")`).all() as Array<{ name: string }>
     const columnNames = new Set(columns.map((row) => row.name))
     return requiredColumns.every((column) => columnNames.has(column))
@@ -284,6 +287,8 @@ export function getV2AdminData(databasePath = getPipelineStoragePaths().pipeline
   try {
     if (!hasCompatibleV2Schema(db)) return emptyData()
 
+    // SAFETY: every alias below is a COUNT(*) or COALESCE(..., 0) scalar subquery, so the single
+    // row always exists and each field is a number; hasCompatibleV2Schema() verified the tables.
     const summaryRow = db
       .prepare(`
         SELECT
@@ -358,6 +363,8 @@ export function getV2AdminData(databasePath = getPipelineStoragePaths().pipeline
       `)
       .all()
       .map((raw) => {
+        // SAFETY: the SELECT above aliases exactly these columns; title/url/hn_* are COALESCEd to
+        // non-null, and the nullable ones come from LEFT JOINs or scalar subqueries that may be empty.
         const row = raw as {
           hn_story_id: number
           title: string
@@ -398,6 +405,8 @@ export function getV2AdminData(databasePath = getPipelineStoragePaths().pipeline
       `)
       .all()
       .map((raw) => {
+        // SAFETY: the SELECT lists exactly these v2_orchestration_runs columns, whose presence
+        // hasCompatibleV2Schema() verified; finished_at/error_code are the only nullable ones.
         const row = raw as {
           run_id: string
           status: string
@@ -466,6 +475,8 @@ export function getV2AdminStoryDetails(
       .get(hnStoryId, hnStoryId)
     if (!exists) return null
 
+    // SAFETY: selects exactly these v2_prefilter_decisions columns (verified by hasCompatibleV2Schema());
+    // LIMIT 1 yields undefined when the story has no prefilter decision.
     const prefilter = db
       .prepare(`
         SELECT reason_code, reason, model, decided_at
@@ -480,6 +491,8 @@ export function getV2AdminStoryDetails(
 
     // Fetch list-level metadata so the expanded detail can render the same
     // identity, link, and date as the summary row without a round-trip.
+    // SAFETY: selects exactly these `urls` columns, all nullable in the V1 schema; undefined when the
+    // story was never resolved into `urls`.
     const meta = db
       .prepare(`
         SELECT hn_title, url, hn_score, hn_comments, hn_timestamp
@@ -500,6 +513,8 @@ export function getV2AdminStoryDetails(
 
     const domain = meta?.url ? safeDomain(meta.url) : null
 
+    // SAFETY: `a.*` over v2_analysis_runs carries every AnalysisRow column (all listed in
+    // REQUIRED_V2_COLUMNS and verified by hasCompatibleV2Schema()); recency_rank is extra and unused.
     const analysisRows = db
       .prepare(`
         SELECT * FROM (
@@ -539,6 +554,8 @@ export function getV2AdminStoryDetails(
       `)
       .all(hnStoryId)
       .map((raw) => {
+        // SAFETY: the SELECT lists exactly these v2_dimension_analyses columns, verified by
+        // hasCompatibleV2Schema(); score and disagreement are the nullable ones.
         const row = raw as {
           source: string
           dimension: string
@@ -558,7 +575,7 @@ export function getV2AdminStoryDetails(
           confidence: row.confidence,
           disagreement: row.disagreement,
           evidenceCount: row.evidence_count,
-          rationale: typeof diagnostics.rationale === "string" ? diagnostics.rationale : "",
+          rationale: isString(diagnostics.rationale) ? diagnostics.rationale : "",
         } satisfies V2DimensionAnalysis
       })
 
@@ -604,6 +621,8 @@ export function getV2AdminStoryDetails(
       `)
       .all(hnStoryId, hnStoryId)
       .map((raw) => {
+        // SAFETY: the SELECT aliases exactly these columns; hn_comments.author/text are NOT NULL in
+        // pipeline/src/store/v2.py, and analysis_* come from a LEFT JOIN so they may be null.
         const row = raw as {
           hn_comment_id: number
           author: string

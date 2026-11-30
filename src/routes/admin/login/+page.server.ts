@@ -5,6 +5,7 @@ import {
   adminCookieOptions,
   buildAdminCookieValue,
   getConfiguredPassword,
+  isTextField,
   isValidAdminCookie,
   sanitizeAdminNextPath,
 } from "$lib/server/admin-auth"
@@ -28,7 +29,7 @@ export const actions: Actions = {
     const form = await event.request.formData()
     const next = sanitizeAdminNextPath(form.get("next"))
     const passwordEntry = form.get("password")
-    const password = (typeof passwordEntry === "string" ? passwordEntry : "").trim()
+    const password = (isTextField(passwordEntry) ? passwordEntry : "").trim()
 
     if (!adminAccessConfigured()) {
       return fail(503, {

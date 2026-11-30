@@ -27,7 +27,7 @@
   const uniforms = {
     uProgress: { value: 0 },
     uTime: { value: 0 },
-    uPoster: { value: null as THREE.Texture | null },
+    uPoster: new THREE.Uniform<THREE.Texture | null>(null),
     uAccent: { value: new THREE.Color("#7dd3fc") },
     uPhase: { value: 0 },
   }

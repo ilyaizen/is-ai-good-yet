@@ -1,3 +1,6 @@
+// Relative import: tests load this module through tsx, which does not resolve `$lib`.
+import { isBoolean, isJsonObject, isString, type JsonField, type JsonValue } from "../json"
+
 export type PipelineCommandName =
   | "catch_up"
   | "backfill"
@@ -17,7 +20,7 @@ export interface PipelineCommandSpec {
   name: PipelineCommandName
   label: string
   description: string
-  args: string[]
+  args: readonly string[]
 }
 
 export interface PipelinePreflightCheck {
@@ -33,12 +36,29 @@ export interface PipelinePreflightSnapshot {
   residential: PipelinePreflightCheck
 }
 
+function parsePreflightCheck(value: JsonField): PipelinePreflightCheck | null {
+  return isJsonObject(value) && isBoolean(value.ok) && isString(value.reason)
+    ? { ok: value.ok, reason: value.reason }
+    : null
+}
+
+/** Decode `python -m src.preflight --json` output; null when any check is missing or malformed. */
+export function parsePipelinePreflightSnapshot(value: JsonValue): PipelinePreflightSnapshot | null {
+  if (!isJsonObject(value)) return null
+  const python = parsePreflightCheck(value.python)
+  const storage = parsePreflightCheck(value.storage)
+  const scraper = parsePreflightCheck(value.scraper)
+  const groq = parsePreflightCheck(value.groq)
+  const residential = parsePreflightCheck(value.residential)
+  return python && storage && scraper && groq && residential ? { python, storage, scraper, groq, residential } : null
+}
+
 export interface PipelineCommandReadiness {
   ready: boolean
   reasons: string[]
 }
 
-const COMMANDS: Record<PipelineCommandName, PipelineCommandSpec> = {
+const COMMANDS = {
   catch_up: {
     name: "catch_up",
     label: "Catch-up v1",
@@ -128,9 +148,9 @@ const COMMANDS: Record<PipelineCommandName, PipelineCommandSpec> = {
     description: "Publish only the manifest-validated atomic V2 generation.",
     args: ["-m", "src.export_v2"],
   },
-}
+} as const
 
-const COMMAND_REQUIREMENTS: Record<PipelineCommandName, Array<keyof PipelinePreflightSnapshot>> = {
+const COMMAND_REQUIREMENTS = {
   catch_up: ["python", "storage", "scraper", "groq"],
   backfill: ["python", "storage"],
   resolve: ["python", "storage"],
@@ -144,7 +164,7 @@ const COMMAND_REQUIREMENTS: Record<PipelineCommandName, Array<keyof PipelinePref
   v2_run: ["python", "storage", "groq"],
   export: ["python", "storage"],
   v2_export: ["python", "storage"],
-}
+} as const
 
 export function getPipelineCommandList(scope: "v1" | "v2" = "v1"): PipelineCommandSpec[] {
   const names: PipelineCommandName[] =

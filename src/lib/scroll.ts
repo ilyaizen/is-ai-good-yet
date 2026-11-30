@@ -1,3 +1,5 @@
+import { browser } from "$app/environment"
+
 export function scrollTo(y: number) {
   window.scrollTo({ top: y })
 }
@@ -18,13 +20,13 @@ export function scrollToElement(el: HTMLElement) {
 }
 
 export function scrollToId(id: string) {
-  if (typeof document === "undefined") return
+  if (!browser) return
   const hash = id.includes("#") ? id.slice(id.indexOf("#") + 1) : id
   document.getElementById(hash.replace(/^#/, ""))?.scrollIntoView()
 }
 
 export function handleAnchorClick(e: MouseEvent, href: string) {
-  if (typeof window === "undefined") return
+  if (!browser) return
   const target = new URL(href, window.location.href)
   if (!target.hash || target.pathname !== window.location.pathname) return
   e.preventDefault()

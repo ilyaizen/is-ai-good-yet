@@ -3,6 +3,7 @@ import type { PageServerLoad } from "./$types"
 import { getStaticArticleById } from "$lib/static-data"
 import { getUrlWithAnalysis } from "$lib/server/db"
 import { getAuthorizedArticleText } from "$lib/server/article-access"
+import { isJsonObject, type JsonObject, type JsonValue } from "$lib/json"
 
 export interface AnalysisPromptsSuccess {
   prefilter: {
@@ -27,11 +28,8 @@ export interface AnalysisPromptsError {
 
 export type AnalysisPrompts = AnalysisPromptsSuccess | AnalysisPromptsError
 
-export interface ContentFilterResult {
-  category: string
-  confidence: number
-  reasoning: string
-}
+// content_filter_json is shown verbatim on the page. It stays an open JsonObject because the pipeline
+// stores `{}` for some rows alongside {category, confidence, reasoning} results.
 
 export const load: PageServerLoad = async ({
   params,
@@ -55,7 +53,7 @@ export const load: PageServerLoad = async ({
     content_category: string
     opinion: string | null
     is_opinion: boolean | null
-    content_filter_json: ContentFilterResult | null
+    content_filter_json: JsonObject | null
     text: string | null
     text_missing: boolean
   }
@@ -73,10 +71,11 @@ export const load: PageServerLoad = async ({
     const articleText = getAuthorizedArticleText(hnId, false)
 
     // Parse content_filter_json if present
-    let contentFilter: ContentFilterResult | null = null
+    let contentFilter: JsonObject | null = null
     if (dbArticle.content_filter_json) {
       try {
-        contentFilter = JSON.parse(dbArticle.content_filter_json) as ContentFilterResult
+        const parsed: JsonValue = JSON.parse(dbArticle.content_filter_json)
+        contentFilter = isJsonObject(parsed) ? parsed : null
       } catch {
         contentFilter = null
       }

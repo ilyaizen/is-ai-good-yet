@@ -1,10 +1,17 @@
+import { isBoolean, isFiniteNumber, isJsonObject, isOneOf, type JsonField, type JsonValue } from "$lib/json"
 import type { V2Dimension } from "$lib/types/v2"
 
-export type V2TimeWindow = "24h" | "7d" | "30d" | "90d" | "12m" | "all"
-export type V2Density = "compact" | "comfortable" | "expanded"
-export type V2Sort = "newest" | "influence" | "divergence" | "polarization"
+const TIME_WINDOWS = ["24h", "7d", "30d", "90d", "12m", "all"] as const
+const DENSITIES = ["compact", "comfortable", "expanded"] as const
+const SORTS = ["newest", "influence", "divergence", "polarization"] as const
 
-export interface V2Settings {
+export type V2TimeWindow = (typeof TIME_WINDOWS)[number]
+export type V2Density = (typeof DENSITIES)[number]
+export type V2Sort = (typeof SORTS)[number]
+
+// A type alias (not an interface) so V2Settings stays assignable to JsonValue: the GUI re-runs
+// parseV2Settings on its own model to re-clamp slider values.
+export type V2Settings = {
   version: 1
   dimensions: Record<V2Dimension, boolean>
   timeWindow: V2TimeWindow
@@ -34,38 +41,35 @@ const DEFAULTS: V2Settings = {
   ambientMotion: true,
 }
 
-const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
-  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
+const clamp = (value: JsonField, min: number, max: number, fallback: number): number =>
+  isFiniteNumber(value) ? Math.min(max, Math.max(min, value)) : fallback
+
+const flag = (value: JsonField, fallback: boolean): boolean => (isBoolean(value) ? value : fallback)
 
 export function defaultV2Settings(): V2Settings {
   return structuredClone(DEFAULTS)
 }
 
-export function parseV2Settings(value: unknown): V2Settings {
-  if (!value || typeof value !== "object") return defaultV2Settings()
-  const raw = value as Partial<V2Settings>
-  const dimensions = raw.dimensions ?? DEFAULTS.dimensions
-  const timeWindows: V2TimeWindow[] = ["24h", "7d", "30d", "90d", "12m", "all"]
-  const densities: V2Density[] = ["compact", "comfortable", "expanded"]
-  const sorts: V2Sort[] = ["newest", "influence", "divergence", "polarization"]
+/** Decode persisted settings (localStorage JSON or the GUI model); unknown values fall back to defaults. */
+export function parseV2Settings(value: JsonValue): V2Settings {
+  if (!isJsonObject(value)) return defaultV2Settings()
+  const dimensions = isJsonObject(value.dimensions) ? value.dimensions : {}
   return {
     version: 1,
     dimensions: {
-      capability: typeof dimensions.capability === "boolean" ? dimensions.capability : true,
-      trajectory: typeof dimensions.trajectory === "boolean" ? dimensions.trajectory : true,
-      impact: typeof dimensions.impact === "boolean" ? dimensions.impact : true,
+      capability: flag(dimensions.capability, true),
+      trajectory: flag(dimensions.trajectory, true),
+      impact: flag(dimensions.impact, true),
     },
-    timeWindow: timeWindows.includes(raw.timeWindow as V2TimeWindow)
-      ? (raw.timeWindow as V2TimeWindow)
-      : DEFAULTS.timeWindow,
-    conflictsOnly: typeof raw.conflictsOnly === "boolean" ? raw.conflictsOnly : false,
-    density: densities.includes(raw.density as V2Density) ? (raw.density as V2Density) : DEFAULTS.density,
-    sort: sorts.includes(raw.sort as V2Sort) ? (raw.sort as V2Sort) : DEFAULTS.sort,
-    previewImages: typeof raw.previewImages === "boolean" ? raw.previewImages : true,
-    scanlineOpacity: clamp(raw.scanlineOpacity, 0, 0.16, DEFAULTS.scanlineOpacity),
-    vignetteStrength: clamp(raw.vignetteStrength, 0, 0.3, DEFAULTS.vignetteStrength),
-    grainOpacity: clamp(raw.grainOpacity, 0, 0.1, DEFAULTS.grainOpacity),
-    ambientMotion: typeof raw.ambientMotion === "boolean" ? raw.ambientMotion : true,
+    timeWindow: isOneOf(TIME_WINDOWS, value.timeWindow) ? value.timeWindow : DEFAULTS.timeWindow,
+    conflictsOnly: flag(value.conflictsOnly, false),
+    density: isOneOf(DENSITIES, value.density) ? value.density : DEFAULTS.density,
+    sort: isOneOf(SORTS, value.sort) ? value.sort : DEFAULTS.sort,
+    previewImages: flag(value.previewImages, true),
+    scanlineOpacity: clamp(value.scanlineOpacity, 0, 0.16, DEFAULTS.scanlineOpacity),
+    vignetteStrength: clamp(value.vignetteStrength, 0, 0.3, DEFAULTS.vignetteStrength),
+    grainOpacity: clamp(value.grainOpacity, 0, 0.1, DEFAULTS.grainOpacity),
+    ambientMotion: flag(value.ambientMotion, true),
   }
 }
 

@@ -43,8 +43,13 @@ export function adminCookieOptions() {
   }
 }
 
+/** Form fields arrive as File | string; only a string can carry a redirect path. */
+export function isTextField(value: FormDataEntryValue | string | null | undefined): value is string {
+  return typeof value === "string"
+}
+
 export function sanitizeAdminNextPath(value: FormDataEntryValue | string | null | undefined): string {
-  const next = typeof value === "string" ? value.trim() : ""
+  const next = isTextField(value) ? value.trim() : ""
   if (!next || !next.startsWith("/")) return "/admin"
   if (next.startsWith("//")) return "/admin"
   return next.startsWith("/admin") || next.startsWith("/v2/admin") ? next : "/admin"

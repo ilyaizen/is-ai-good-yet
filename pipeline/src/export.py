@@ -5,7 +5,7 @@ Phase 5: Export pipeline for static frontend deployment.
 Exports filtered article data and verdict calculations to JSON files
 for static site generation (Vercel deployment).
 
-Filters mirror the frontend's getTopArticles() and getVerdictScore() logic:
+Article filters:
 - content_category = 'AI_DISCOURSE'
 - hn_score >= 20
 - topic != 'business' (v4) OR subtopic != 'business' (v3)
@@ -345,7 +345,7 @@ def calculate_historical_snapshots(articles: list[dict]) -> list[dict]:
 def calculate_weekly_snapshots(articles: list[dict]) -> list[dict]:
     """
     Calculate rolling weekly snapshots for the history chart.
-    Uses a 6-month rolling window like the frontend's getWeeklyRollingSnapshots().
+    Uses a 6-month rolling window.
     """
     if not articles:
         return []

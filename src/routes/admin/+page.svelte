@@ -133,6 +133,11 @@
     return status
   }
 
+  // A stage is active once its predecessor is done, and pending before that.
+  function stageStatus(done: boolean, previousDone: boolean): StageStatus {
+    return done ? "completed" : previousDone ? "active" : "pending"
+  }
+
   function phaseStatusLabel(status: StageStatus): string {
     if (status === "completed") return "Done"
     if (status === "active") return "Active"
@@ -175,31 +180,31 @@
       {
         id: "ingest",
         name: "Ingestion",
-        status: (isIngestDone ? "completed" : "active") as StageStatus,
+        status: stageStatus(isIngestDone, true),
         description: "Load URLs into the pipeline",
       },
       {
         id: "resolve",
         name: "Resolution",
-        status: (isResolveDone ? "completed" : isIngestDone ? "active" : "pending") as StageStatus,
+        status: stageStatus(isResolveDone, isIngestDone),
         description: "Resolve HN metadata and timestamps",
       },
       {
         id: "scrape",
         name: "Scraping",
-        status: (isScrapeDone ? "completed" : isResolveDone ? "active" : "pending") as StageStatus,
+        status: stageStatus(isScrapeDone, isResolveDone),
         description: "Fetch and clean article content",
       },
       {
         id: "filter",
         name: "Filtering",
-        status: (isFilterDone ? "completed" : isScrapeDone ? "active" : "pending") as StageStatus,
+        status: stageStatus(isFilterDone, isScrapeDone),
         description: "Keep the rows worth spending tokens on",
       },
       {
         id: "analyze",
         name: "Analysis",
-        status: (isAnalyzeDone ? "completed" : isFilterDone ? "active" : "pending") as StageStatus,
+        status: stageStatus(isAnalyzeDone, isFilterDone),
         description: "Score the final sentiment and verdict",
       },
     ]

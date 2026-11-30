@@ -42,8 +42,8 @@
     .filter((story) => !settings.conflictsOnly || conflicts(story))
     .toSorted((a, b) => settings.sort === "influence" ? b.hnScore - a.hnScore : settings.sort === "divergence" ? divergence(b) - divergence(a) : settings.sort === "polarization" ? polarization(b) - polarization(a) : b.hnTimestamp - a.hnTimestamp));
   const filteredBotFeed = $derived(data.botFeed.filter((item) => new Date(item.postedAt).getTime() >= cutoff).toSorted((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime()));
-  const pipelineState = $derived(data.pipeline.currentRun ? "UPDATING" : data.pipeline.lastRun?.status === "failed" ? "DEGRADED" : data.pipeline.lastRun ? "ANALYSIS CURRENT" : "AWAITING V2 DATA");
-  const thinSample = $derived(isThinSample(data.verdict.articleCount));
+  const pipelineState = $derived(data.pipeline?.currentRun ? "UPDATING" : data.pipeline?.lastRun?.status === "failed" ? "DEGRADED" : data.pipeline?.lastRun ? "ANALYSIS CURRENT" : "AWAITING V2 DATA");
+  const thinSample = $derived(data.verdict !== null && isThinSample(data.verdict.articleCount));
   const showHistory = $derived(historyVisible(data.history));
 
   function updateSettings(next: V2Settings): void { settings = next; }

@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Landing page top-article lists per sentiment never rendered: `topArticlesBySentiment` sliced every group to zero items (`details-section.svelte`). Each sentiment now shows its top 5 articles by influence, as the code comment intended.
 - Count each Hacker News story once in the V1 article export, verdict, and history, while retaining all source URL rows and exporting metrics from the selected analysis.
 - Load the self-hosted Rybbit tracker from its canonical `/api/script.js` endpoint so analytics no longer depends on the temporary legacy-path proxy route.
 - Catch-up Phase 2 (`hn_resolver --update-recent`) silently replaced new-URL ingestion with a metadata refresh — an `elif` chain made the default "ingest new Histre links" path unreachable whenever the flag was set (which catch-up always sets). `--update-recent` is now additive: new URLs always ingest, recent-resolved URLs additionally refresh. This stranded 731 new Histre links on the 2026-10-05 run alone and left an 18-day hole (Sep 10–27) with zero ingested stories. Selection logic extracted into `select_urls_to_process()` with regression tests in `pipeline/tests/test_hn_resolver_modes.py`.

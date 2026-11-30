@@ -8,7 +8,7 @@
   type HeaderMode = "default" | "animated"
 
   let {
-    mode = "default" as HeaderMode,
+    mode = "default",
     visible = true,
   }: {
     mode?: HeaderMode

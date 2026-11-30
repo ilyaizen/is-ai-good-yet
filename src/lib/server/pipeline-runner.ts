@@ -17,6 +17,7 @@ import {
   type PipelineCommandReadiness,
   type PipelineCommandSpec,
   type PipelinePreflightSnapshot,
+  parsePipelinePreflightSnapshot,
 } from "$lib/server/pipeline-command-config"
 import { env as privateEnv } from "$env/dynamic/private"
 
@@ -137,7 +138,9 @@ export function getPipelinePreflightSnapshot(force = false): PipelinePreflightSn
       .filter(Boolean)
       .at(-1)
     if (!jsonLine) throw new Error("Preflight produced no JSON output.")
-    snapshot = JSON.parse(jsonLine) as PipelinePreflightSnapshot
+    const parsed = parsePipelinePreflightSnapshot(JSON.parse(jsonLine))
+    if (!parsed) throw new Error("Preflight JSON is missing a check.")
+    snapshot = parsed
   } catch {
     const detail =
       result.error?.message || result.stderr?.trim() || `preflight exited ${result.status ?? "without a status"}`
@@ -222,9 +225,13 @@ export function getPipelineRunSnapshot(): PipelineRunSnapshot {
   const db = getDb()
   bootstrapDb(db)
 
+  // SAFETY: bootstrapDb() just ensured pipeline_locks exists with these columns; the CHECK (id = 1)
+  // constraint makes this the only row, and undefined means no run holds the lock.
   const lockRow = db.prepare("SELECT id, run_id, command, pid, acquired_at FROM pipeline_locks WHERE id = 1").get() as
     | PipelineLockRow
     | undefined
+  // SAFETY: pipeline_runs comes from bootstrapDb() with these columns; its CHECK constraint limits
+  // status to PipelineRunRow's union, and `command` is only written from PipelineCommandName here.
   const currentRun = lockRow?.run_id
     ? (db
         .prepare(
@@ -233,6 +240,7 @@ export function getPipelineRunSnapshot(): PipelineRunSnapshot {
         .get(lockRow.run_id) as PipelineRunRow | undefined)
     : undefined
 
+  // SAFETY: same pipeline_runs schema and write-path invariant as `currentRun` above.
   const recentRuns = db
     .prepare(
       "SELECT id, command, status, started_at, finished_at, exit_code, log_path, pid, error FROM pipeline_runs ORDER BY id DESC LIMIT 12"
@@ -279,6 +287,7 @@ export function startPipelineRun(commandName: PipelineCommandName): StartPipelin
   const db = getDb()
   bootstrapDb(db)
 
+  // SAFETY: bootstrapDb() just ensured pipeline_locks; CHECK (id = 1) allows at most this one row.
   const existingLock = db
     .prepare("SELECT id, run_id, command, pid, acquired_at FROM pipeline_locks WHERE id = 1")
     .get() as PipelineLockRow | undefined
@@ -287,6 +296,7 @@ export function startPipelineRun(commandName: PipelineCommandName): StartPipelin
     clearStaleLock(db, existingLock)
   }
 
+  // SAFETY: same single-row pipeline_locks invariant as `existingLock` above.
   const activeLock = db
     .prepare("SELECT id, run_id, command, pid, acquired_at FROM pipeline_locks WHERE id = 1")
     .get() as PipelineLockRow | undefined
@@ -304,6 +314,8 @@ export function startPipelineRun(commandName: PipelineCommandName): StartPipelin
     .run(commandName, startedAt, logPath)
   const runId = Number(insertRun.lastInsertRowid)
 
+  // SAFETY: runId is the lastInsertRowid of the INSERT just above in this synchronous block, so the
+  // row exists; pipeline_runs columns and status CHECK match PipelineRunRow (see bootstrapDb()).
   const runRow = db
     .prepare(
       "SELECT id, command, status, started_at, finished_at, exit_code, log_path, pid, error FROM pipeline_runs WHERE id = ?"

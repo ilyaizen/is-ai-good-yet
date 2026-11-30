@@ -186,12 +186,24 @@ export interface V2HistoryPoint {
   dimensions: Record<V2Dimension, { score: number | null; confidence: number; addressedCount: number }>
 }
 
-export interface V2PageData {
-  available: boolean
+interface V2PageRecords {
   generatedAt: string
-  verdict: V2Verdict
   botFeed: BotFeedItem[]
   stories: V2StoryCard[]
   history: V2HistoryPoint[]
+}
+
+export interface V2AvailablePageData extends V2PageRecords {
+  available: true
+  verdict: V2Verdict
   pipeline: V2PipelineStatus
 }
+
+/** A failed generation carries no verdict or pipeline; a valid but empty one still does. */
+export interface V2UnavailablePageData extends V2PageRecords {
+  available: false
+  verdict: V2Verdict | null
+  pipeline: V2PipelineStatus | null
+}
+
+export type V2PageData = V2AvailablePageData | V2UnavailablePageData

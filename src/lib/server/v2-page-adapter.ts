@@ -9,7 +9,7 @@ import storiesJson from "$lib/data/v2/stories.json"
 import storiesRaw from "$lib/data/v2/stories.json?raw"
 import verdictJson from "$lib/data/v2/verdict.json"
 import verdictRaw from "$lib/data/v2/verdict.json?raw"
-import { validateManifestHashes } from "$lib/server/v2-generation-integrity"
+import { parseManifestFiles, validateManifestHashes } from "$lib/server/v2-generation-integrity"
 import type {
   BotFeedItem,
   V2Applicability,
@@ -381,7 +381,8 @@ function mapStory(raw: unknown, index: number): V2StoryCard {
 }
 
 function validateGeneration(): boolean {
-  const files = manifestJson.files as Record<string, { contractVersion: string; recordCount: number; sha256: string }>
+  const files = parseManifestFiles(manifestJson)
+  if (files === null) return false
   const expected = {
     "verdict.json": "verdict-v2.4.0",
     "stories.json": "stories-v2.4.0",
@@ -389,21 +390,21 @@ function validateGeneration(): boolean {
     "bot-feed.json": "bot-feed-v2.4.0",
     "pipeline-status.json": "pipeline-status-v2.4.0",
   } satisfies Record<string, string>
-  const rawPayloads: Record<string, string> = {
-    "verdict.json": verdictRaw,
-    "stories.json": storiesRaw,
-    "history.json": historyRaw,
-    "bot-feed.json": botFeedRaw,
-    "pipeline-status.json": pipelineRaw,
-  }
+  const rawPayloads = new Map([
+    ["verdict.json", verdictRaw],
+    ["stories.json", storiesRaw],
+    ["history.json", historyRaw],
+    ["bot-feed.json", botFeedRaw],
+    ["pipeline-status.json", pipelineRaw],
+  ])
   return (
     manifestJson.contractVersion === "v2-manifest-1" &&
-    manifestJson.influenceVersion === (verdictJson as V2Verdict).influenceVersion &&
-    Object.entries(expected).every(([filename, contract]) => files[filename]?.contractVersion === contract) &&
+    manifestJson.influenceVersion === verdictJson.influenceVersion &&
+    Object.entries(expected).every(([filename, contract]) => files.get(filename)?.contractVersion === contract) &&
     validateManifestHashes(files, rawPayloads) &&
-    files["stories.json"]?.recordCount === storiesJson.length &&
-    files["history.json"]?.recordCount === historyJson.length &&
-    files["bot-feed.json"]?.recordCount === botFeedJson.length
+    files.get("stories.json")?.recordCount === storiesJson.length &&
+    files.get("history.json")?.recordCount === historyJson.length &&
+    files.get("bot-feed.json")?.recordCount === botFeedJson.length
   )
 }
 

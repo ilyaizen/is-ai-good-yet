@@ -65,7 +65,7 @@ async function bumpVersion(defaultType: "patch" | "minor" | "major" = "patch"): 
     ],
   })
   if (!isCancel(bumpType)) {
-    await runScript("node", ["scripts/bump-version.mjs", bumpType as string])
+    await runScript("node", ["scripts/bump-version.mjs", bumpType])
   }
 }
 
@@ -86,14 +86,14 @@ async function configureBackfillArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [{ value: "--resume", label: "Resume (--resume)", hint: "Continue from last saved page" }],
-    initialValues: [] as string[],
+    initialValues: [],
     required: false,
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   const startPage = await text({ message: "Start page:", defaultValue: "1", placeholder: "1" })
   if (isCancel(startPage)) throw new Error("Operation cancelled")
@@ -139,7 +139,7 @@ async function configureResolverArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
@@ -148,12 +148,12 @@ async function configureResolverArgs(): Promise<string[] | null> {
       { value: "-m", label: "Missing (-m)", hint: "Reprocess missing metadata" },
       { value: "-u", label: "Update Recent (-u)", hint: "Refresh score/comments" },
     ],
-    initialValues: [] as string[],
+    initialValues: [],
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
-  if (Array.isArray(flags) && (flags as string[]).includes("-u")) {
+  if (Array.isArray(flags) && flags.includes("-u")) {
     const recentDays = await text({ message: "Recent days:", defaultValue: "30", placeholder: "30" })
     if (isCancel(recentDays)) throw new Error("Operation cancelled")
     if (recentDays && String(recentDays).trim() !== "30") args.push("--recent-days", String(recentDays))
@@ -225,7 +225,7 @@ async function configureScraperArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
@@ -240,10 +240,10 @@ async function configureScraperArgs(): Promise<string[] | null> {
       { value: "--use-proxy", label: "Use Proxy" },
       { value: "--include-terminal-failures", label: "Include Terminal Failures", hint: "Retry archive_failed/empty_content too" },
     ],
-    initialValues: ["--lean", "--stealth-mode=seleniumbase", "--no-headful-switch"] as string[],
+    initialValues: ["--lean", "--stealth-mode=seleniumbase", "--no-headful-switch"],
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   const batchSize = await text({ message: "Batch size:", defaultValue: "100", placeholder: "100" })
   if (isCancel(batchSize)) throw new Error("Operation cancelled")
@@ -305,17 +305,17 @@ async function configureContentFilterArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
       { value: "--reset", label: "Reset", hint: "Clear before filtering" },
       { value: "--all-domains", label: "All Domains", hint: "Include GitHub, ArXiv, Twitter, etc." },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   const minScore = await text({ message: "Min HN score:", defaultValue: "20", placeholder: "20" })
   if (isCancel(minScore)) throw new Error("Operation cancelled")
@@ -357,17 +357,17 @@ async function configureSentimentAnalyzerArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
       { value: "--reset", label: "Reset", hint: "Clear then analyze" },
       { value: "--reanalyze", label: "Re-analyze", hint: "Include already-analyzed" },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   const minScore = await text({ message: "Min HN score:", defaultValue: "20", placeholder: "20" })
   if (isCancel(minScore)) throw new Error("Operation cancelled")
@@ -407,16 +407,16 @@ async function configureSummarySummarizerArgs(): Promise<string[] | null> {
 
   const args: string[] = []
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Flags:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
       { value: "--reset", label: "Reset", hint: "Clear themes before processing" },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) throw new Error("Operation cancelled")
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   const inputDir = await text({ message: "Input directory:", defaultValue: "", placeholder: "data/exports" })
   if (isCancel(inputDir)) throw new Error("Operation cancelled")
@@ -471,7 +471,7 @@ async function configureCatchUpArgs(): Promise<string[] | null> {
   if (isCancel(pages)) return null
   args.push("--pages", String(pages))
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Options:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
@@ -479,10 +479,10 @@ async function configureCatchUpArgs(): Promise<string[] | null> {
       { value: "--skip-analyze", label: "Skip Analysis", hint: "Skip prefilter + sentiment" },
       { value: "--dry-run", label: "Dry Run", hint: "Show plan without executing" },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) return null
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   return args
 }
@@ -510,7 +510,7 @@ async function configureInitialE2EArgs(): Promise<string[] | null> {
   if (isCancel(concurrency)) return null
   args.push("--concurrency", String(concurrency))
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Options:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
@@ -518,10 +518,10 @@ async function configureInitialE2EArgs(): Promise<string[] | null> {
       { value: "--no-headful", label: "No Headful Retry", hint: "Skip headful retry pass" },
       { value: "--dry-run", label: "Dry Run" },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) return null
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   return args
 }
@@ -559,7 +559,7 @@ async function configureHeadfulRetryArgs(): Promise<string[] | null> {
   if (isCancel(maxRetries)) return null
   args.push("--max-retries", String(maxRetries))
 
-  const flags = await multiselect({
+  const flags = await multiselect<string>({
     message: "Options:",
     options: [
       { value: "-v", label: "Verbose (-v)" },
@@ -568,10 +568,10 @@ async function configureHeadfulRetryArgs(): Promise<string[] | null> {
       { value: "--skip-export", label: "Skip Export", hint: "Do not export after scraping" },
       { value: "--dry-run", label: "Dry Run" },
     ],
-    initialValues: ["-v"] as string[],
+    initialValues: ["-v"],
   })
   if (isCancel(flags)) return null
-  if (Array.isArray(flags)) args.push(...(flags as string[]))
+  if (Array.isArray(flags)) args.push(...flags)
 
   return args
 }

@@ -5,18 +5,16 @@
     onclick,
     label,
     icon: Icon = ChevronRight,
-    iconProps = {},
     iconClass = "",
     class: className = "",
     ref = $bindable(),
-    type = "button" as "button" | "submit" | "reset",
+    type = "button",
     hovered = $bindable(false),
     focused = $bindable(false),
   }: {
     onclick?: (e?: MouseEvent | KeyboardEvent) => void
     label: string
     icon?: any
-    iconProps?: Record<string, any>
     iconClass?: string
     class?: string
     ref?: HTMLButtonElement | null
@@ -53,6 +51,6 @@
 >
   <span>{label}</span>
   {#if hovered || focused}
-    <Icon size={16} class="reveal-arrow {iconClass || ''}" {...iconProps} style={iconProps.style || ""} />
+    <Icon size={16} class="reveal-arrow {iconClass || ''}" />
   {/if}
 </button>

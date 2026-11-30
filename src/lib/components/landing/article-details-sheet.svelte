@@ -2,6 +2,7 @@
   import * as Sheet from "$lib/components/ui/sheet"
   import { MessageSquare, User, ExternalLink, Clock, Brain, Quote, Loader2, ChevronDown } from "@lucide/svelte"
   import type { ArticleDetailsResponse } from "$lib/types/article-details"
+  import { isNumber } from "$lib/json"
 
   let {
     hnId = $bindable<number | null>(null),
@@ -51,11 +52,16 @@
     }
   }
 
+  // HN timestamps arrive as unix seconds; ISO strings pass straight to Date.
+  function toDate(value: string | number): Date {
+    return new Date(isNumber(value) ? value * 1000 : value)
+  }
+
   // Formatting helpers
   function formatDate(dateStr: string | number | null | undefined): string {
     if (dateStr === null || dateStr === undefined) return "N/A"
     try {
-      const date = new Date(typeof dateStr === "number" ? dateStr * 1000 : dateStr)
+      const date = toDate(dateStr)
       return date.toISOString().split("T")[0]
     } catch {
       return String(dateStr)
@@ -65,7 +71,7 @@
   function formatTimeAgo(dateStr: string | number | null | undefined): string {
     if (dateStr === null || dateStr === undefined) return "N/A"
     try {
-      const date = new Date(typeof dateStr === "number" ? dateStr * 1000 : dateStr)
+      const date = toDate(dateStr)
       const now = new Date()
       const diffMs = now.getTime() - date.getTime()
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))

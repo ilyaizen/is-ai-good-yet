@@ -5,6 +5,7 @@
     V2AnalysisRun,
     V2DimensionAnalysis
   } from "$lib/server/v2-admin-data";
+  import { isString, type JsonObject } from "$lib/json";
 
   let { data }: { data: V2AdminData } = $props();
   let storyDetails = $state<Record<number, V2AdminStoryDetails>>({});
@@ -30,6 +31,8 @@
     try {
       const response = await fetch(`/api/v2/admin/stories/${storyId}`);
       if (!response.ok) throw new Error(`Story details request failed (${response.status}).`);
+      // SAFETY: response.ok above, and /api/v2/admin/stories/[id]/+server.ts answers 2xx only
+      // with json({ story }) where story = getV2AdminStoryDetails(id), a V2AdminStoryDetails.
       const payload = (await response.json()) as { story: V2AdminStoryDetails };
       storyDetails[storyId] = payload.story;
     } catch (error) {
@@ -39,8 +42,8 @@
     }
   }
 
-  function handleStoryToggle(event: Event, storyId: number): void {
-    if ((event.currentTarget as HTMLDetailsElement).open) void loadStoryDetails(storyId);
+  function handleStoryToggle(event: { currentTarget: HTMLDetailsElement }, storyId: number): void {
+    if (event.currentTarget.open) void loadStoryDetails(storyId);
   }
 
   function formatNumber(value: number): string {
@@ -104,14 +107,14 @@
 
   function resultSummary(run: V2AnalysisRun | null): string {
     if (!run) return "Not analyzed";
-    return typeof run.result.summary === "string" ? run.result.summary : run.reason || "No summary persisted.";
+    return isString(run.result.summary) ? run.result.summary : run.reason || "No summary persisted.";
   }
 
   function dimensionsForSource(dimensions: V2DimensionAnalysis[], source: string): V2DimensionAnalysis[] {
     return dimensions.filter((dimension) => dimension.source === source);
   }
 
-  function pretty(value: Record<string, unknown>): string {
+  function pretty(value: JsonObject): string {
     return JSON.stringify(value, null, 2);
   }
 </script>

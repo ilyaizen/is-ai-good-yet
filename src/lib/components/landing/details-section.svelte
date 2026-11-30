@@ -11,6 +11,7 @@
   import ArticleDetailsSheet from "$lib/components/landing/article-details-sheet.svelte"
   import { scrollToBottom } from "$lib/scroll"
   import { cn } from "$lib/utils"
+  import { isOneOf } from "$lib/json"
 
   // Props
   let { visible = false }: { visible?: boolean } = $props()
@@ -41,12 +42,17 @@
 
   // Top articles per sentiment group (sorted by influence)
   type ArticleLink = { hnId: number; title: string; url: string; score: number }
+  const SENTIMENTS = ["positive", "negative", "neutral"] as const
 
   const topArticlesBySentiment = $derived.by(() => {
-    const groups: Record<string, ArticleLink[]> = { positive: [], negative: [], neutral: [] }
+    const groups = {
+      positive: new Array<ArticleLink>(),
+      negative: new Array<ArticleLink>(),
+      neutral: new Array<ArticleLink>(),
+    }
     for (const a of articlesData) {
       const label = a.sentiment_label || "neutral"
-      if (groups[label]) {
+      if (isOneOf(SENTIMENTS, label)) {
         groups[label].push({
           hnId: a.hn_id,
           title: a.hn_title,
@@ -56,7 +62,7 @@
       }
     }
     // Sort by influence, take top 5
-    for (const key of Object.keys(groups)) {
+    for (const key of SENTIMENTS) {
       groups[key] = groups[key].sort((a, b) => b.score - a.score).slice(0, 0)
     }
     return groups
@@ -70,8 +76,8 @@
   $effect(() => {
     // Extract quotes from articles
     const allQuotes: Quote[] = articlesData.flatMap((article) => {
-      const qList = (article.quotes || []) as string[]
-      const sentiment = (article.sentiment_label || "neutral") as "positive" | "negative" | "neutral"
+      const qList = article.quotes || []
+      const sentiment = isOneOf(SENTIMENTS, article.sentiment_label) ? article.sentiment_label : "neutral"
 
       return qList
         .filter((q) => q.length > 20 && q.length < 150)

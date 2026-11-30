@@ -141,7 +141,7 @@ function pulseT(arc: Arc, tMs: number): number {
 
 // ── Graticule generation ────────────────────────────────────────────────────
 
-function buildGraticule(step: number): { meridians: GraticuleLine[]; parallels: GraticuleLine[] } {
+function buildGraticule(step: number) {
   const meridians: GraticuleLine[] = []
   const parallels: GraticuleLine[] = []
 
@@ -194,16 +194,13 @@ function pointInPolygon(lng: number, lat: number, rings: number[][][]): boolean 
 
 // ── Land dot generation from GeoJSON ─────────────────────────────────────────
 
+type LandGeometry = { type: "Polygon"; coordinates: number[][][] } | { type: "MultiPolygon"; coordinates: number[][][][] }
+
 interface GeoJSON {
-  features: {
-    geometry: {
-      type: string
-      coordinates: number[][][] | number[][][][]
-    }
-  }[]
+  features: { geometry: LandGeometry }[]
 }
 
-function featureBBox(geometry: GeoJSON["features"][0]["geometry"]): [number, number, number, number] {
+function featureBBox(geometry: LandGeometry): [number, number, number, number] {
   let minLng = 180,
     minLat = 90,
     maxLng = -180,
@@ -217,9 +214,9 @@ function featureBBox(geometry: GeoJSON["features"][0]["geometry"]): [number, num
     }
   }
   if (geometry.type === "Polygon") {
-    for (const ring of geometry.coordinates as number[][][]) walk(ring)
+    for (const ring of geometry.coordinates) walk(ring)
   } else {
-    for (const poly of geometry.coordinates as number[][][][]) for (const ring of poly) walk(ring)
+    for (const poly of geometry.coordinates) for (const ring of poly) walk(ring)
   }
   return [minLng, minLat, maxLng, maxLat]
 }
@@ -235,7 +232,7 @@ function generateLandDots(data: GeoJSON, resolution: number): Dot[] {
     const startLat = Math.ceil(minLat / resolution) * resolution
 
     if (g.type === "Polygon") {
-      const coords = g.coordinates as number[][][]
+      const coords = g.coordinates
       for (let lng = startLng; lng <= maxLng; lng += resolution) {
         for (let lat = startLat; lat <= maxLat; lat += resolution) {
           if (pointInPolygon(lng, lat, coords))
@@ -243,7 +240,7 @@ function generateLandDots(data: GeoJSON, resolution: number): Dot[] {
         }
       }
     } else {
-      const polys = g.coordinates as number[][][][]
+      const polys = g.coordinates
       for (let lng = startLng; lng <= maxLng; lng += resolution) {
         for (let lat = startLat; lat <= maxLat; lat += resolution) {
           for (const poly of polys) {
@@ -275,6 +272,8 @@ async function loadLandDots(resolution: number): Promise<Dot[]> {
     try {
       const res = await fetch("/data/ne-110m-land.json")
       if (!res.ok) return []
+      // SAFETY: res.ok above, and static/data/ne-110m-land.json is the vendored Natural Earth 110m
+      // land FeatureCollection, whose features are all Polygon geometries (127 of them).
       const data = (await res.json()) as GeoJSON
       dotsCache = generateLandDots(data, resolution)
       dotsCacheRes = resolution

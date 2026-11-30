@@ -33,6 +33,10 @@ export function isFiniteNumber(value: JsonField): value is number {
   return typeof value === "number" && Number.isFinite(value)
 }
 
+export function isNumber(value: JsonField): value is number {
+  return typeof value === "number"
+}
+
 export function isBoolean(value: JsonField): value is boolean {
   return typeof value === "boolean"
 }

@@ -15,6 +15,7 @@
   import { page } from "$app/stores"
   import { goto } from "$app/navigation"
   import { browser } from "$app/environment"
+  import { isOneOf } from "$lib/json"
   import ArticleDetailsSheet from "$lib/components/landing/article-details-sheet.svelte"
 
   let {
@@ -148,29 +149,46 @@
     return null
   }
 
-  function getParam<T>(key: string, defaultVal: T, parser?: (v: string) => T): T {
-    if (!syncWithUrl) return defaultVal
-    const val = $page.url.searchParams.get(key)
-    if (val === null) return defaultVal
-    if (parser) return parser(val)
-    if (typeof defaultVal === "number") return parseInt(val) as T
-    if (typeof defaultVal === "boolean") return (val === "true") as T
-    return val as T
+  // URL params are only honoured when syncWithUrl; invalid enum values fall back to the default.
+  function readParam(key: string): string | null {
+    return syncWithUrl ? $page.url.searchParams.get(key) : null
   }
 
-  let searchQuery = $state(getParam("q", ""))
-  let sortField = $state<keyof UrlEntry>(getParam<keyof UrlEntry>("sort", "hn_timestamp", (v) => v as keyof UrlEntry))
-  let sortDirection = $state<"asc" | "desc">(getParam<"asc" | "desc">("dir", "desc", (v) => v as "asc" | "desc"))
-  let statusFilter = $state(getParam("status", "scraped"))
-  let hideMissingMetadata = $state(getParam("hide_missing", true))
-  let showOnlyOpinionLinks = $state(getParam("opinions", false))
-  let contentCategoryFilter = $state(getParam("category", "all"))
-  let minScore = $state(getParam("min_score", 20))
-  let minComments = $state(getParam("min_comments", 5))
-  const initialPage = getParam("page", 1)
+  function stringParam(key: string, fallback: string): string {
+    return readParam(key) ?? fallback
+  }
+
+  function numberParam(key: string, fallback: number): number {
+    const value = readParam(key)
+    return value === null ? fallback : parseInt(value)
+  }
+
+  function booleanParam(key: string, fallback: boolean): boolean {
+    const value = readParam(key)
+    return value === null ? fallback : value === "true"
+  }
+
+  function choiceParam<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+    const value = readParam(key) ?? undefined
+    return isOneOf(allowed, value) ? value : fallback
+  }
+
+  const SORT_FIELDS = ["hn_timestamp", "sentiment_score"] as const
+  const SORT_DIRECTIONS = ["asc", "desc"] as const
+
+  let searchQuery = $state(stringParam("q", ""))
+  let sortField = $state<(typeof SORT_FIELDS)[number]>(choiceParam("sort", SORT_FIELDS, "hn_timestamp"))
+  let sortDirection = $state<(typeof SORT_DIRECTIONS)[number]>(choiceParam("dir", SORT_DIRECTIONS, "desc"))
+  let statusFilter = $state(stringParam("status", "scraped"))
+  let hideMissingMetadata = $state(booleanParam("hide_missing", true))
+  let showOnlyOpinionLinks = $state(booleanParam("opinions", false))
+  let contentCategoryFilter = $state(stringParam("category", "all"))
+  let minScore = $state(numberParam("min_score", 20))
+  let minComments = $state(numberParam("min_comments", 5))
+  const initialPage = numberParam("page", 1)
   let currentPage = $state(initialPage)
   let pageInput = $state(initialPage.toString())
-  let itemsPerPage = $state(getParam("per_page", 20))
+  let itemsPerPage = $state(numberParam("per_page", 20))
 
   // Controls drawer visibility - closed by default to save space
   let controlsOpen = $state(false)
@@ -211,7 +229,7 @@
     "crates.io",
   ]
 
-  let showOnlyRelevant = $state(getParam("relevant", true))
+  let showOnlyRelevant = $state(booleanParam("relevant", true))
 
   function isRelevantUrl(url: string): boolean {
     try {
@@ -317,16 +335,8 @@
         if (valA === null || valA === undefined) return 1
         if (valB === null || valB === undefined) return -1
 
-        let comparison = 0
-        if (typeof valA === "string" && typeof valB === "string") {
-          comparison = valA.localeCompare(valB)
-        } else if (typeof valA === "boolean" && typeof valB === "boolean") {
-          comparison = valA === valB ? 0 : valA ? -1 : 1
-        } else if (typeof valA === "number" && typeof valB === "number") {
-          comparison = valA < valB ? -1 : 1
-        } else {
-          comparison = String(valA).localeCompare(String(valB))
-        }
+        // Both SORT_FIELDS are numeric columns, and equal/null values were handled above.
+        const comparison = valA < valB ? -1 : 1
 
         return sortDirection === "asc" ? comparison : -comparison
       })
@@ -335,15 +345,12 @@
   let totalPages = $derived(Math.ceil(filteredItems.length / itemsPerPage))
   let paginatedItems = $derived(filteredItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage))
 
-  function handleSort(field: keyof UrlEntry) {
+  function handleSort(field: (typeof SORT_FIELDS)[number]) {
     if (sortField === field) {
       sortDirection = sortDirection === "asc" ? "desc" : "asc"
     } else {
       sortField = field
       sortDirection = "desc"
-      if (field === "url" || field === "status") {
-        sortDirection = "asc"
-      }
     }
   }
 </script>

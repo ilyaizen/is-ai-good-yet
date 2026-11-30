@@ -18,7 +18,6 @@ vp fmt             # Auto-format code
 ## Utilities & Scripts
 
 ```bash
-vp run diagnose:schema-migration    # Check schema migration status
 vp run verify:fix                   # Verify fixes applied
 vp run test:article-display         # Test article display rendering
 ```

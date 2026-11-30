@@ -36,3 +36,7 @@ export function isFiniteNumber(value: JsonField): value is number {
 export function isBoolean(value: JsonField): value is boolean {
   return typeof value === "boolean"
 }
+
+export function isOneOf<T extends string>(allowed: readonly T[], value: JsonField): value is T {
+  return allowed.some((member) => member === value)
+}

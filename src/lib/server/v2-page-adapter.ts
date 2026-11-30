@@ -14,6 +14,7 @@ import {
   isJsonArray,
   isJsonObject,
   isNonEmptyString,
+  isOneOf,
   isString,
   type JsonField,
   type JsonObject,
@@ -74,14 +75,10 @@ function reqNonEmpty(field: string, value: JsonField): string {
   return req(field, value, isNonEmptyString)
 }
 
-function isMember<T extends string>(allowed: readonly T[], value: JsonField): value is T {
-  return allowed.some((member) => member === value)
-}
-
 /** Every element must be one of `allowed`; an unknown label is a contract break, not a value to drop. */
 function reqMembers<T extends string>(field: string, value: JsonField, allowed: readonly T[]): T[] {
   return reqArray(field, value).map((item, index) => {
-    if (!isMember(allowed, item)) throw new V2ContractError(`${field}[${index}]: unexpected value`)
+    if (!isOneOf(allowed, item)) throw new V2ContractError(`${field}[${index}]: unexpected value`)
     return item
   })
 }

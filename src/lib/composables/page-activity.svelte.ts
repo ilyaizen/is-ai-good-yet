@@ -1,13 +1,15 @@
+import { browser } from "$app/environment"
+
 let active = $state(true)
 let initialized = false
 
 function readActive(): boolean {
-  if (typeof document === "undefined") return true
+  if (!browser) return true
   return document.visibilityState === "visible"
 }
 
 function ensureListeners() {
-  if (initialized || typeof document === "undefined" || typeof window === "undefined") return
+  if (initialized || !browser) return
   initialized = true
 
   const update = () => {

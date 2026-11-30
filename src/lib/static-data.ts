@@ -63,9 +63,14 @@ type ExportedArticle = {
   excerpt?: string
 }
 
-// Cast imported data to correct types
+// SAFETY: these files are written only by pipeline/src/export.py export_data(): verdict.json from
+// calculate_verdict_score() + calculate_permanent_record(), historical.json from
+// calculate_historical_snapshots(), articles.json from export_articles(); the types above mirror
+// those dict shapes field for field.
 const verdict = verdictData as ExportedVerdict
+// SAFETY: see `verdict` above (calculate_historical_snapshots()).
 const historical = historicalData as ExportedHistoricalSnapshot[]
+// SAFETY: see `verdict` above (export_articles()).
 const articles = articlesData as ExportedArticle[]
 
 /**
@@ -132,7 +137,8 @@ export function getStaticHistoricalSnapshots() {
  * Get weekly snapshots from static data
  */
 export function getStaticWeeklySnapshots() {
-  // Use pre-calculated weekly snapshots from export
+  // SAFETY: weekly.json is written only by pipeline/src/export.py calculate_weekly_snapshots(),
+  // whose dicts carry exactly these keys.
   return weeklyData as Array<{
     week: string
     weekStart: string

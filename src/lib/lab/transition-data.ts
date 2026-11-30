@@ -22,7 +22,7 @@ export interface LabTransitionCard {
 
 const LAB_LIMIT = 8
 
-const TONE_PALETTE: Record<LabTransitionTone, { accent: string; glow: string; backdrop: string }> = {
+const TONE_PALETTE = {
   positive: { accent: "#55d6a3", glow: "#0c7a63", backdrop: "#071b16" },
   negative: { accent: "#ff6b6b", glow: "#8f1f37", backdrop: "#240d14" },
   neutral: { accent: "#7dd3fc", glow: "#155e75", backdrop: "#091724" },
@@ -80,13 +80,11 @@ function scoreTone(score: number): LabTransitionTone {
   return "neutral"
 }
 
-function hexToRgb(hex: string) {
+function hexToRgb(hex: string): [number, number, number] {
   const normalized = hex.replace("#", "")
-  const pairs =
-    normalized.length === 3
-      ? normalized.split("").map((part) => part + part)
-      : (normalized.match(/.{2}/g) ?? ["00", "00", "00"])
-  return pairs.map((part) => Number.parseInt(part, 16)) as [number, number, number]
+  const full = normalized.length === 3 ? normalized.replace(/./g, "$&$&") : normalized
+  const channel = (index: number) => Number.parseInt(full.slice(index * 2, index * 2 + 2), 16)
+  return [channel(0), channel(1), channel(2)]
 }
 
 function rgbToHex(rgb: [number, number, number]) {

@@ -14,7 +14,7 @@
 
   let { children, data }: Props = $props()
 
-  const toneAccent: Record<LabTransitionCard["tone"], string> = {
+  const toneAccent = {
     positive: "#55d6a3",
     negative: "#ff6b6b",
     neutral: "#7dd3fc",

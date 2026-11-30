@@ -44,7 +44,7 @@ export function adminCookieOptions() {
 }
 
 /** Form fields arrive as File | string; only a string can carry a redirect path. */
-function isTextField(value: FormDataEntryValue | string | null | undefined): value is string {
+export function isTextField(value: FormDataEntryValue | string | null | undefined): value is string {
   return typeof value === "string"
 }
 

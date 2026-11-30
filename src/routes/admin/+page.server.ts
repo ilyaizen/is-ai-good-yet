@@ -1,24 +1,16 @@
 import { fail, redirect, type RequestEvent } from "@sveltejs/kit"
 import { existsSync, readFileSync } from "fs"
-import { PIPELINE_DB_PATH, getPipelineStats, getPipelineTableData, type UrlEntry } from "$lib/server/db"
+import { PIPELINE_DB_PATH, getPipelineStats, getPipelineTableData } from "$lib/server/db"
 import { getPipelineStoragePaths } from "$lib/server/pipeline-storage"
-import { ADMIN_COOKIE_NAME, adminAccessConfigured } from "$lib/server/admin-auth"
+import { ADMIN_COOKIE_NAME, adminAccessConfigured, isTextField } from "$lib/server/admin-auth"
 import {
   getPipelineCommandList,
   getPipelineCommandReadiness,
   getPipelineEnvironmentStatus,
   getPipelineRunSnapshot,
   startPipelineRun,
-  type PipelineCommandName,
 } from "$lib/server/pipeline-runner"
 import type { Actions } from "./$types"
-
-type PipelineCommand = {
-  name: string
-  label: string
-  description: string
-  readiness: { ready: boolean; reasons: string[] }
-}
 
 type RunRow = {
   id: number
@@ -52,7 +44,7 @@ const EMPTY_PIPELINE_STATS = {
   failed: 0,
 }
 
-function readLogTail(logPath: string | null, lines = 120): { exists: boolean; tail: string } {
+function readLogTail(logPath: string | null, lines = 120) {
   if (!logPath || !existsSync(logPath)) {
     return {
       exists: false,
@@ -118,14 +110,14 @@ export const load = (event: RequestEvent, options: AdminLoadOptions = {}) => {
       other: Math.max(0, total - approved - refused - pending),
     },
     stats,
-    tableData: rows as UrlEntry[],
+    tableData: rows,
     pipeline: {
       env,
       snapshot,
       commands: getPipelineCommandList(commandScope).map((command) => ({
         ...command,
         readiness: getPipelineCommandReadiness(command.name),
-      })) as PipelineCommand[],
+      })),
       logViewer,
       storage,
     },
@@ -144,21 +136,19 @@ export const actions: Actions = {
     const confirmValue = form.get("confirm")
 
     const commandScope = event.url.pathname.startsWith("/v2/") ? "v2" : "v1"
-    if (
-      typeof commandName !== "string" ||
-      !getPipelineCommandList(commandScope).some((command) => command.name === commandName)
-    ) {
+    const command = getPipelineCommandList(commandScope).find((candidate) => candidate.name === commandName)
+    if (!command) {
       return fail(400, { message: "Unknown pipeline command." })
     }
 
-    if (typeof confirmValue !== "string" || confirmValue.trim().toLowerCase() !== commandName.toLowerCase()) {
-      return fail(400, { message: `Type ${commandName} to confirm.` })
+    if (!isTextField(confirmValue) || confirmValue.trim().toLowerCase() !== command.name.toLowerCase()) {
+      return fail(400, { message: `Type ${command.name} to confirm.` })
     }
 
     let result
 
     try {
-      result = startPipelineRun(commandName as PipelineCommandName)
+      result = startPipelineRun(command.name)
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to start pipeline run."
       return fail(/already running/i.test(message) ? 409 : 500, { message })

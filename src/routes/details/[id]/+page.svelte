@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageData } from "./$types"
   import type { AnalysisPrompts, AnalysisPromptsSuccess, AnalysisPromptsError } from "./+page.server"
+  import { isNumber } from "$lib/json"
   import {
     ArrowLeft,
     MessageSquare,
@@ -53,7 +54,7 @@
   function formatDate(dateStr: string | number | undefined): string {
     if (!dateStr) return "N/A"
     try {
-      const date = new Date(typeof dateStr === "number" ? dateStr * 1000 : dateStr)
+      const date = new Date(isNumber(dateStr) ? dateStr * 1000 : dateStr)
       return date.toISOString().split("T")[0]
     } catch {
       return String(dateStr)
@@ -63,7 +64,7 @@
   function formatTimeAgo(dateStr: string | number | undefined): string {
     if (!dateStr) return "N/A"
     try {
-      const date = new Date(typeof dateStr === "number" ? dateStr * 1000 : dateStr)
+      const date = new Date(isNumber(dateStr) ? dateStr * 1000 : dateStr)
       const now = new Date()
       const diffMs = now.getTime() - date.getTime()
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))

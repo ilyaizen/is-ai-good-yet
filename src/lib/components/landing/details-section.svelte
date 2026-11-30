@@ -63,7 +63,7 @@
     }
     // Sort by influence, take top 5
     for (const key of SENTIMENTS) {
-      groups[key] = groups[key].sort((a, b) => b.score - a.score).slice(0, 0)
+      groups[key] = groups[key].sort((a, b) => b.score - a.score).slice(0, 5)
     }
     return groups
   })

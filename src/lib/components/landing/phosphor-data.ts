@@ -3,6 +3,9 @@ import type { InfluentialArticle, WeeklySnapshot } from "$lib/server/db"
 export const DAY_MS = 86_400_000
 export const NO_CEILING = 45
 export const YES_FLOOR = 55
+export const ALL_TIME_START = "2023-05-01"
+// Mirrors pipeline VERDICT_WINDOW_MONTHS (12 × 30.44 days).
+const VERDICT_WINDOW_SECONDS = 12 * 30.44 * 86_400
 
 export type StorySortKey = "hn_timestamp" | "hn_score" | "hn_comments" | "sentiment_score"
 
@@ -87,8 +90,40 @@ export function weeklyRange(
     return snapshotsWithin(snapshots, days, exportedAt)
   }
   return snapshots
-    .filter((item) => Number.isFinite(Date.parse(item.weekStart)))
+    .filter((item) => item.weekStart >= ALL_TIME_START && Number.isFinite(Date.parse(item.weekStart)))
     .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+}
+
+// The pipeline buckets ISO weeks in its host's local time (Jerusalem); mirror that so
+// the rebuilt window ends on the same article the exported weekly score used.
+const PIPELINE_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" })
+
+function isoWeekKey(timestampSec: number): string {
+  const [y, m, d] = PIPELINE_DAY.format(timestampSec * 1000)
+    .split("-")
+    .map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  const weekday = date.getUTCDay() || 7
+  date.setUTCDate(date.getUTCDate() + 4 - weekday)
+  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1)
+  const week = Math.ceil(((date.getTime() - yearStart) / DAY_MS + 1) / 7)
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`
+}
+
+/** ISO week key → timestamp (s) of the latest article that week; that ends the week's scoring window. */
+export function weekWindowEnds(articles: readonly InfluentialArticle[]): Map<string, number> {
+  const ends = new Map<string, number>()
+  for (const article of articles) {
+    const key = isoWeekKey(article.hn_timestamp)
+    if (article.hn_timestamp > (ends.get(key) ?? 0)) ends.set(key, article.hn_timestamp)
+  }
+  return ends
+}
+
+/** Articles that fed a weekly score: the 12 months ending at that week's last article. */
+export function articlesInWindow(articles: readonly InfluentialArticle[], endTs: number): InfluentialArticle[] {
+  const start = endTs - VERDICT_WINDOW_SECONDS
+  return articles.filter((article) => article.hn_timestamp >= start && article.hn_timestamp <= endTs)
 }
 
 export function chartBounds(samples: readonly WeeklySnapshot[]): ChartBounds {

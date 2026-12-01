@@ -61,6 +61,11 @@
     }
   }
 
+  /* The backdrop filter re-runs over the whole viewport on every chart repaint while scrubbing. */
+  :global(html.ph-scrubbing) .crt-glass {
+    backdrop-filter: none;
+  }
+
   :global(html.fx-off) .crt-layer {
     display: none;
   }

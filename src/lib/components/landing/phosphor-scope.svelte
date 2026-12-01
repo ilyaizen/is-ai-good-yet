@@ -5,6 +5,8 @@
   import { cueHover, cueScrub, cueToggle } from "$lib/audio/v12-sound"
   import {
     answerFor,
+    articlesInWindow,
+    weekWindowEnds,
     bandScore,
     chartBounds,
     formatInt,
@@ -23,7 +25,7 @@
   } from "./phosphor-data"
   import PhosphorFxBar from "./phosphor-fx-bar.svelte"
   import PhosphorStoryDialog from "./phosphor-story-dialog.svelte"
-  import PhFlowNumber from "./ph-flow-number.svelte"
+  import NumberFlow from "@number-flow/svelte"
   import PhosphorMoreInfo from "./phosphor-more-info.svelte"
   import VisitorCounter from "$lib/components/visitor-counter.svelte"
   import { v12Effects } from "$lib/state/v12-effects.svelte"
@@ -82,8 +84,7 @@
     const answer = answerFor(score)
     return answer.charAt(0) + answer.slice(1).toLowerCase()
   }
-  // Semantic tone (pos/neu/neg) driving the verdict accent, glow, and score color
-  const verdictTone = $derived(current.totalAnalyzed ? verdictBandFor(current.finalScore) : null)
+  const numberFormat = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const
 
   // Weekly chart series (strictly recorded weekly snapshots, never mixed with current export)
   const samples = $derived(weeklyRange(data.weeklySnapshots, days, exportedAt))
@@ -101,11 +102,23 @@
 
   const xLabels = $derived(monthTicks(startMs, endMs, plotWidth, days))
   const inspectedPoint = $derived(selectedWeek === null ? null : (points[selectedWeek] ?? null))
+  // Hero follows the scrubbed week; at rest it shows the live (time-decayed) verdict.
+  const heroScore = $derived(inspectedPoint ? inspectedPoint.sample.verdictScore : current.finalScore)
+  // Semantic tone (pos/neu/neg) driving the verdict accent, glow, and score color
+  const verdictTone = $derived(current.totalAnalyzed ? verdictBandFor(heroScore) : null)
 
   // Sort the full eligible story set newest-first BEFORE slicing any page
   const search = $derived(query.trim().toLowerCase())
+  const windowEnds = $derived(weekWindowEnds(data.topArticles))
+  // Scrubbed week → only the stories inside the 12-month window that produced its score.
+  const scopedStories = $derived.by(() => {
+    if (!inspectedPoint) return data.topArticles
+    const end =
+      windowEnds.get(inspectedPoint.sample.week) ?? Date.parse(inspectedPoint.sample.weekStart) / 1000 + 7 * 86_400
+    return articlesInWindow(data.topArticles, end)
+  })
   const filteredStories = $derived.by(() => {
-    const eligible = data.topArticles.filter((story) => {
+    const eligible = scopedStories.filter((story) => {
       if (band !== "all" && sentimentBand(story.sentiment_score) !== band) return false
       if (!search) return true
       return `${story.hn_title} ${story.topic ?? ""} ${story.url}`.toLowerCase().includes(search)
@@ -121,6 +134,26 @@
     onDialogChange?.(inspectedId !== null)
   })
 
+  // Lets CSS drop the full-viewport CRT backdrop-filter while dragging; it re-filters every repaint.
+  $effect(() => {
+    document.documentElement.classList.toggle("ph-scrubbing", dragging)
+    return () => document.documentElement.classList.remove("ph-scrubbing")
+  })
+
+  function selectWeek(index: number | null): void {
+    selectedWeek = index
+    pageIndex = 0
+  }
+
+  function backToNow(): void {
+    cueToggle()
+    selectWeek(null)
+  }
+
+  function onWindowKeydown(event: KeyboardEvent): void {
+    if (event.key === "Escape" && selectedWeek !== null && inspectedId === null) backToNow()
+  }
+
   function xAt(time: number): number {
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs === startMs) {
       return plotWidth / 2
@@ -133,15 +166,18 @@
     return 10 + ((plotHeight - 20) * (bounds.top - score)) / span
   }
 
-  function pickNearest(clientX: number, target: HTMLElement): void {
+  // Cached on pointerdown so pointermove doesn't force a layout read per event.
+  let hitLeft = 0
+
+  function pickNearest(clientX: number): void {
     if (!points.length) return
-    const x = clientX - target.getBoundingClientRect().left
+    const x = clientX - hitLeft
     const nearest = points.reduce(
       (best, point, index) => (Math.abs(point.x - x) < Math.abs((points[best]?.x ?? 0) - x) ? index : best),
       0
     )
     if (nearest !== selectedWeek) {
-      selectedWeek = nearest
+      selectWeek(nearest)
       cueScrub()
     }
   }
@@ -149,13 +185,14 @@
   function onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || !(event.currentTarget instanceof HTMLElement)) return
     dragging = true
+    hitLeft = event.currentTarget.getBoundingClientRect().left
     event.currentTarget.setPointerCapture(event.pointerId)
-    pickNearest(event.clientX, event.currentTarget)
+    pickNearest(event.clientX)
   }
 
   function onPointerMove(event: PointerEvent): void {
-    if (!dragging || !(event.currentTarget instanceof HTMLElement)) return
-    pickNearest(event.clientX, event.currentTarget)
+    if (!dragging) return
+    pickNearest(event.clientX)
   }
 
   function onPointerUp(event: PointerEvent): void {
@@ -176,7 +213,7 @@
   function inspectWeek(target: number): void {
     const clamped = Math.min(Math.max(target, 0), points.length - 1)
     if (clamped !== selectedWeek) {
-      selectedWeek = clamped
+      selectWeek(clamped)
       cueScrub()
     }
   }
@@ -199,6 +236,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <div class="dir-phosphor ph-page">
   <header class="ph-header">
@@ -225,7 +264,7 @@
   </header>
 
   <main class="ph-wrap ph-main">
-    <!-- CURRENT VERDICT (never changes when inspecting weekly history) -->
+    <!-- VERDICT: live at rest; follows the scrubbed week while inspecting history -->
     <section
       id="home"
       tabindex="-1"
@@ -236,7 +275,7 @@
         <p class="ph-prompt"><span class="ph-sigil" aria-hidden="true">&gt;</span> Is AI &ldquo;good&rdquo; yet?</p>
         <h1 id="ph-verdict-heading" class="ph-verdict">
           {#if current.totalAnalyzed}
-            {verdictLabel(current.finalScore)}.
+            {verdictLabel(heroScore)}.
           {:else}
             Unavailable.
           {/if}
@@ -244,13 +283,33 @@
       </div>
 
       {#if current.totalAnalyzed}
-        <div class="ph-hero-right" aria-label="Current verdict score">
-          <p class="ph-kicker">Current verdict score</p>
+        <div class="ph-hero-right" aria-label={inspectedPoint ? "Historical verdict score" : "Current verdict score"}>
+          <p class="ph-kicker">
+            {#if inspectedPoint}
+              Week of {formatMediumDate(inspectedPoint.sample.weekStart)}
+            {:else}
+              Current verdict score
+            {/if}
+          </p>
           <p class="ph-score">
-            <strong><PhFlowNumber value={current.finalScore.toFixed(1)} /></strong><span>/100</span>
+            <strong
+              ><NumberFlow
+                value={heroScore}
+                format={numberFormat}
+                animated={v12Effects.motionOK}
+                respectMotionPreference
+                transformTiming={{ duration: 220, easing: "ease-out" }}
+                spinTiming={{ duration: 220, easing: "ease-out" }}
+              /></strong
+            ><span>/100</span>
           </p>
           <p class="ph-thresholds">
-            Yes ≥ {YES_FLOOR} · No &lt; {NO_CEILING}{#if exportedAt} · Updated {exportedAt.slice(0, 10)}{/if}
+            {#if inspectedPoint}
+              <button type="button" class="ph-back" onclick={backToNow}>← Back to now</button>
+              · Esc
+            {:else}
+              Yes ≥ {YES_FLOOR} · No &lt; {NO_CEILING}{#if exportedAt} · Updated {exportedAt.slice(0, 10)}{/if}
+            {/if}
           </p>
         </div>
       {/if}
@@ -262,7 +321,7 @@
         <div>
           <h2 id="ph-scope-heading">Weekly sentiment</h2>
           <p class="ph-sub">
-            Select a point to see that week’s score. The verdict above stays fixed.
+            Drag across the chart to travel back in time. The verdict above and the story list below follow the selected week.
           </p>
         </div>
         <div class="ph-ranges" role="group" aria-label="Weekly history range">
@@ -274,7 +333,7 @@
               onclick={() => {
                 cueToggle()
                 days = range.days
-                selectedWeek = null
+                selectWeek(null)
               }}
             >
               {range.label}
@@ -417,16 +476,9 @@
               {#if inspectedPoint}
                 <span>Week of {inspectedPoint.sample.weekStart}</span>
                 <strong class={`ph-read-${verdictBandFor(inspectedPoint.sample.verdictScore)}`}>
-                  <PhFlowNumber value={inspectedPoint.sample.verdictScore.toFixed(1)} /> · {verdictLabel(inspectedPoint.sample.verdictScore)}
+                  {inspectedPoint.sample.verdictScore.toFixed(1)} · {verdictLabel(inspectedPoint.sample.verdictScore)}
                 </strong>
-                <button
-                  type="button"
-                  class="ph-clear"
-                  onclick={() => {
-                    cueToggle()
-                    selectedWeek = null
-                  }}>Clear selection</button
-                >
+                <span>{formatInt(scopedStories.length)} stories in window</span>
               {:else}
                 <span>
                   {points.length} recorded weeks &middot; latest {points[points.length - 1].sample.weekStart} ({points[
@@ -448,7 +500,8 @@
         <div>
           <h2 id="ph-feed-heading">Hacker News stories</h2>
           <p class="ph-sub">
-            {formatInt(filteredStories.length)} {filteredStories.length === 1 ? "story" : "stories"}. Select a headline to read the analysis.
+            {formatInt(filteredStories.length)} {filteredStories.length === 1 ? "story" : "stories"}{#if inspectedPoint}
+              behind the verdict for the week of {formatMediumDate(inspectedPoint.sample.weekStart)} (12-month window){/if}. Select a headline to read the analysis.
           </p>
         </div>
       </div>
@@ -1030,11 +1083,11 @@
     color: var(--td-neg);
   }
 
-  .ph-clear {
+  .ph-back {
     border: 1px solid var(--td-rule);
     background: var(--td-ground);
     color: var(--td-muted);
-    padding: 0.15rem 0.5rem;
+    padding: 0.1rem 0.45rem;
     font: inherit;
     font-size: var(--ph-caption);
     cursor: pointer;
@@ -1043,8 +1096,8 @@
       color 140ms var(--ease-swift);
   }
 
-  .ph-clear:hover,
-  .ph-clear:focus-visible {
+  .ph-back:hover,
+  .ph-back:focus-visible {
     border-color: var(--td-accent);
     color: var(--td-accent);
   }
@@ -1302,7 +1355,8 @@
     outline-offset: 2px;
   }
 
-  :global(html.fx-off) .ph-trace-glow {
+  :global(html.fx-off) .ph-trace-glow,
+  :global(html.ph-scrubbing) .ph-trace-glow {
     display: none;
   }
 
@@ -1313,7 +1367,7 @@
   :global(html.fx-off) .ph-btn,
   :global(html.fx-off) .ph-row,
   :global(html.fx-off) .ph-link,
-  :global(html.fx-off) .ph-clear,
+  :global(html.fx-off) .ph-back,
   :global(html.fx-off) .ph-grep,
   :global(html.fx-off) .ph-sort,
   :global(html.fx-off) .ph-footer a {
@@ -1332,7 +1386,7 @@
     .ph-btn,
     .ph-row,
     .ph-link,
-    .ph-clear,
+    .ph-back,
     .ph-grep,
     .ph-sort,
     .ph-footer a {

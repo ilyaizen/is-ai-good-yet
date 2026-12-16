@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { PageData } from "./$types"
-  import { page } from "$app/state"
-  import BootVeil from "$lib/components/landing/boot-veil.svelte"
+  import VerdictVeil from "$lib/components/landing/verdict-veil.svelte"
   import PhosphorCrt from "$lib/components/landing/phosphor-crt.svelte"
   import PhosphorScope from "$lib/components/landing/phosphor-scope.svelte"
   import { unlockSound } from "$lib/audio/v12-sound"
@@ -21,7 +20,6 @@
       unlockSound()
     }
     if (
-      page.url.searchParams.get("controls") !== "1" ||
       veil.showIntro ||
       !v12Effects.fx ||
       dialogOpen ||
@@ -51,7 +49,7 @@
   <title>Is AI &ldquo;Good&rdquo; Yet?</title>
   <meta
     name="description"
-    content="A survey tracking developer sentiment on AI-assisted coding through Hacker News posts."
+    content="A points-weighted view of Hacker News sentiment on AI-assisted coding."
   />
 </svelte:head>
 
@@ -59,7 +57,13 @@
 
 {#if !veil.isLoading && veil.showIntro}
   {#key veil.replayKey}
-    <BootVeil onReveal={veil.handleReveal} onComplete={veil.handleComplete} />
+    <VerdictVeil
+      onReveal={veil.handleReveal}
+      onComplete={veil.handleComplete}
+      articleCount={data.permanentRecord.totalArticles}
+      monthsAnalyzed={data.verdictScore.monthsAnalyzed}
+      lastUpdateTimestamp={data.lastCatchUpTimestamp}
+    />
   {/key}
 {/if}
 
@@ -69,6 +73,7 @@
     {exportedAt}
     onReplay={veil.handleReplay}
     replayDisabled={veil.showIntro || dialogOpen}
+    playKey={veil.replayKey}
     onDialogChange={(open) => {
       dialogOpen = open
     }}

@@ -19,9 +19,13 @@ export function useVeil(): VeilController {
   let showIntro = $state(false)
   let replayKey = $state(0)
 
+  function setPending(on: boolean): void {
+    document.documentElement.classList.toggle("v12-veil-pending", on)
+  }
+
   function handleReveal(): void {
     revealed = true
-    document.documentElement.classList.remove("v12-veil-pending")
+    setPending(false)
     try {
       localStorage.setItem(STORAGE_KEY, "true")
     } catch {
@@ -41,6 +45,7 @@ export function useVeil(): VeilController {
     revealed = false
     replayKey += 1
     showIntro = true
+    setPending(true)
     window.scrollTo({ top: 0, behavior: "instant" })
   }
 
@@ -53,7 +58,9 @@ export function useVeil(): VeilController {
       // Usable with session-only state when storage is restricted.
     }
     showIntro = v12Effects.fx && !returning
-    if (!showIntro) {
+    if (showIntro) {
+      setPending(true)
+    } else {
       handleReveal()
     }
     isLoading = false

@@ -4,8 +4,8 @@
  * - `fx` persists in localStorage ("v12.fx") and is applied pre-paint by the
  *   inline bootstrap in app.html (adds `fx-off` to <html> before first paint),
  *   so a returning effects-off visitor never sees the intro, flicker, or glow.
- * - CRT and sound preferences start enabled each session. Audio still needs
- *   a user gesture before the browser will play it.
+ * - CRT starts enabled each session; sound starts off (opt-in). Audio still
+ *   needs a user gesture before the browser will play it.
  * - `prefers-reduced-motion` is tracked live and always respected, independent
  *   of the FX switch.
  */
@@ -15,7 +15,7 @@ const FX_KEY = "v12.fx"
 
 class V12Effects {
   fx = $state(true)
-  private soundEnabled = $state(true)
+  private soundEnabled = $state(false)
   private crtEnabled = $state(true)
   reducedMotion = $state(false)
   private initialized = false

@@ -1,4 +1,4 @@
-/* V1 landing document colors, anchor offsets, and pre-paint intro guard. */
+/* V1 landing document colors, anchor offsets, pre-paint intro guard, and the shared screen language. */
 
 @layer components {
   body.v12 {
@@ -16,5 +16,194 @@
 
   html.v12-veil-pending .ph-page {
     visibility: hidden;
+  }
+
+  /* Hold the landing display entrance while the first-visit veil is still covering it. */
+  html.v12-veil-pending .ph-page * {
+    animation-play-state: paused !important;
+  }
+
+  /* Modal story dialog locks the page behind it without a scrollbar-width jump. */
+  html.ph-dialog-open {
+    overflow: hidden;
+  }
+
+  html.ph-dialog-open body {
+    padding-right: var(--ph-dialog-pad, 0px);
+  }
+
+  /* Sharp inverted selection, like a highlighted terminal row. */
+  body.v12 ::selection {
+    background: var(--td-accent);
+    color: var(--td-ground);
+  }
+
+  /* Shared landing screen language; --td-* only exist under body.v12 / .dir-phosphor. */
+  .scr-display {
+    font-family: var(--td-display);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--td-ink);
+    text-shadow: var(--td-bloom);
+  }
+
+  .scr-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--td-muted);
+  }
+
+  .scr-panel {
+    border: 1px solid var(--td-frame);
+    background: var(--td-surface);
+    outline: 1px solid var(--td-rule-soft);
+    outline-offset: 3px;
+  }
+
+  .scr-bar {
+    padding: 0.3rem 0.65rem;
+    background: var(--td-accent);
+    color: var(--td-ground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-shadow: none;
+  }
+
+  .scr-hatch {
+    height: 0.4rem;
+    background: repeating-linear-gradient(45deg, var(--td-hatch) 0 1px, transparent 1px 4px);
+  }
+
+  .scr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--td-frame);
+    border-radius: 0;
+    background: transparent;
+    color: var(--td-ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--ease-swift),
+      border-color 120ms var(--ease-swift),
+      color 120ms var(--ease-swift),
+      box-shadow 120ms var(--ease-swift);
+  }
+
+  .scr-btn:hover,
+  .scr-btn:focus-visible {
+    border-color: var(--td-accent);
+    background: var(--td-accent);
+    color: var(--td-ground);
+  }
+
+  .scr-btn:focus-visible {
+    outline: 2px solid var(--td-accent);
+    outline-offset: 3px;
+  }
+
+  .scr-btn-primary {
+    border-color: var(--td-accent);
+    background: var(--td-accent);
+    color: var(--td-ground);
+    box-shadow: 0 0 0.9rem var(--td-glow);
+  }
+
+  /* The primary stays filled on hover/focus; it gains glow instead of flipping hollow. */
+  .scr-btn-primary:hover,
+  .scr-btn-primary:focus-visible {
+    box-shadow: 0 0 1.35rem var(--td-glow);
+  }
+
+  .scr-btn:disabled,
+  .scr-btn[aria-disabled="true"] {
+    border-color: var(--td-rule-soft);
+    border-style: dashed;
+    background: transparent;
+    color: var(--td-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .scr-key {
+    font-family: inherit;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--td-accent);
+  }
+
+  .scr-key::before,
+  .scr-key::after {
+    color: var(--td-faint);
+  }
+
+  /* The second declaration hides the brackets from screen readers where supported. */
+  .scr-key::before {
+    content: "[";
+    content: "[" / "";
+  }
+
+  .scr-key::after {
+    content: "]";
+    content: "]" / "";
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scr-btn {
+      transition: none;
+    }
+  }
+
+  @media print, (forced-colors: active), (prefers-contrast: more) {
+    .scr-display,
+    .scr-bar,
+    .scr-btn {
+      text-shadow: none;
+      box-shadow: none;
+    }
+
+    .scr-hatch {
+      background: none;
+      border-block: 1px solid var(--td-ink);
+      height: 0;
+    }
+
+    .scr-panel,
+    .scr-btn,
+    .scr-bar {
+      border: 1px solid var(--td-ink);
+    }
+
+    .scr-panel {
+      outline-color: var(--td-ink);
+    }
+  }
+
+  /* Forced colors drop backgrounds, so an inverse fill must keep a visible edge. */
+  @media (forced-colors: active) {
+    .scr-bar,
+    .scr-btn-primary {
+      border: 1px solid CanvasText;
+    }
   }
 }

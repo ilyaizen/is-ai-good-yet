@@ -41,7 +41,7 @@
 <div class="fx-bar" role="group" aria-label="Display, audio, and replay controls">
   <button
     type="button"
-    class="fx-btn"
+    class="scr-btn fx-btn"
     aria-pressed={v12Effects.fx}
     onclick={toggleFx}
     title="Toggle visual effects and interaction sounds"
@@ -50,16 +50,17 @@
   </button>
   <button
     type="button"
-    class="fx-btn"
+    class="scr-btn fx-btn"
     aria-pressed={v12Effects.crt}
     disabled={!v12Effects.fx}
     onclick={() => v12Effects.setCrt(!v12Effects.crt)}
+    title={v12Effects.fx ? "Toggle CRT scanlines and glass vignette" : "Enable FX first to use CRT"}
   >
     CRT <b aria-hidden="true">{v12Effects.crt ? "On" : "Off"}</b>
   </button>
   <button
     type="button"
-    class="fx-btn"
+    class="scr-btn fx-btn"
     aria-pressed={v12Effects.sound}
     disabled={!v12Effects.fx}
     onclick={toggleSound}
@@ -69,7 +70,7 @@
   </button>
   <button
     type="button"
-    class="fx-btn"
+    class="scr-btn fx-btn"
     disabled={!v12Effects.fx || replayDisabled}
     onclick={triggerReplay}
     title={v12Effects.fx ? "Replay intro prompt (R)" : "Enable FX first to replay intro"}
@@ -79,71 +80,39 @@
 </div>
 
 <style>
+  /* Segments share borders; the 1px overlap (and matching padding) keeps wrapped rows one block. */
   .fx-bar {
     display: inline-flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    padding: 0 1px 1px 0;
   }
 
   .fx-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: 1.9rem;
-    padding: 0 0.55rem;
-    border: 1px solid var(--td-rule);
-    background: var(--td-surface);
-    color: var(--td-muted);
-    font: inherit;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      border-color 140ms var(--ease-swift),
-      color 140ms var(--ease-swift),
-      background-color 140ms var(--ease-swift);
+    position: relative;
+    min-height: 2rem;
+    margin: 0 -1px -1px 0;
+    padding: 0 0.6rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
   }
 
-  .fx-btn b {
-    font-weight: 700;
-    color: var(--td-ink);
-  }
-
-  .fx-btn:hover:not(:disabled),
-  .fx-btn:focus-visible {
-    border-color: var(--td-accent);
-    color: var(--td-ink);
-  }
-
-  .fx-btn[aria-pressed="true"] {
-    border-color: var(--td-accent);
+  /* Pressed is a lasting inverse fill, so hover/focus on an off segment must not reuse it. */
+  .fx-btn[aria-pressed="false"]:is(:hover, :focus-visible):not(:disabled) {
     background: var(--td-hover);
+    color: var(--td-ink);
   }
 
-  .fx-btn[aria-pressed="true"] b {
-    color: var(--td-accent);
+  .fx-btn[aria-pressed="true"]:not(:disabled) {
+    border-color: var(--td-accent);
+    background: var(--td-accent);
+    color: var(--td-ground);
   }
 
-  .fx-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .fx-btn:focus-visible {
-    outline: 2px solid var(--td-accent);
-    outline-offset: 2px;
+  .fx-btn:is([aria-pressed="true"], :hover, :focus-visible):not(:disabled) {
+    z-index: 1;
   }
 
   :global(html.fx-off) .fx-btn {
     transition: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .fx-btn {
-      transition: none;
-    }
   }
 </style>

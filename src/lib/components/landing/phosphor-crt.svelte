@@ -50,14 +50,24 @@
     opacity: 0.19;
   }
 
+  /* farthest-corner makes 100% land exactly on the corners (edge midpoints sit at ~71%), so the
+     roll-off is invisible in the middle and eased toward full vignette only at the corners. */
   .crt-glass {
-    background: radial-gradient(ellipse at center, transparent 52%, var(--phosphor-vignette) 100%);
+    background: radial-gradient(
+      ellipse farthest-corner at 50% 50%,
+      transparent 58%,
+      color-mix(in oklch, var(--phosphor-vignette) 6%, transparent) 72%,
+      color-mix(in oklch, var(--phosphor-vignette) 22%, transparent) 82%,
+      color-mix(in oklch, var(--phosphor-vignette) 55%, transparent) 92%,
+      var(--phosphor-vignette) 100%
+    );
+    box-shadow: inset 0 0 clamp(1rem, 4vmin, 3rem) color-mix(in oklch, var(--phosphor-vignette) 40%, transparent);
   }
 
   /* Small screens keep the physical raster, not the extra full-screen color pass. */
   @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
     .crt-glass {
-      backdrop-filter: var(--registration) saturate(1.1) contrast(1.03) brightness(1.06);
+      backdrop-filter: var(--registration) saturate(1.08) contrast(1.06) brightness(1.02);
     }
   }
 

@@ -34,7 +34,32 @@
   onMount(() => {
     let destroyed = false;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && open) onClose();
+      if (!open) return;
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      const focusIsOutsidePanel = !panel.contains(document.activeElement);
+
+      if (!first || !last) {
+        event.preventDefault();
+        panel.focus();
+      } else if (event.shiftKey && (document.activeElement === first || focusIsOutsidePanel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || focusIsOutsidePanel)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
 
@@ -114,15 +139,17 @@
 {#if open}
   <button class="v2-settings-backdrop" aria-label="Close display control" onclick={onClose}></button>
 {/if}
-<aside
+<div
   id="v2-display-control"
   class="v2-settings"
   class:v2-settings--open={open}
+  role="dialog"
+  aria-modal={open ? "true" : undefined}
   aria-hidden={!open}
-  aria-label="Display control"
+  aria-labelledby="v2-display-control-title"
   tabindex="-1"
   bind:this={panel}
 >
-  <header><strong>DISPLAY CONTROL</strong><button type="button" onclick={onClose} aria-label="Close display control">[x]</button></header>
+  <header><strong id="v2-display-control-title">DISPLAY CONTROL</strong><button type="button" onclick={onClose} aria-label="Close display control">[x]</button></header>
   <div class="v2-settings__gui" bind:this={host}></div>
-</aside>
+</div>

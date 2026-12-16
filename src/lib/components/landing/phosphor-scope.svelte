@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { page } from "$app/state"
+  import { tick } from "svelte"
   import type { PageData } from "../../../routes/$types"
   import type { InfluentialArticle } from "$lib/server/db"
   import { cueHover, cueScrub, cueToggle } from "$lib/audio/v12-sound"
   import {
     answerFor,
     articlesInWindow,
-    weekWindowEnds,
     bandScore,
     chartBounds,
     formatInt,
@@ -20,28 +19,31 @@
     sortStories,
     verdictBandFor,
     weeklyRange,
+    weekWindowEnds,
     YES_FLOOR,
     type StorySortKey,
   } from "./phosphor-data"
   import PhosphorFxBar from "./phosphor-fx-bar.svelte"
   import PhosphorStoryDialog from "./phosphor-story-dialog.svelte"
-  import NumberFlow from "@number-flow/svelte"
   import PhosphorMoreInfo from "./phosphor-more-info.svelte"
+  import VerdictDisplay from "./verdict-display.svelte"
   import VisitorCounter from "$lib/components/visitor-counter.svelte"
   import { v12Effects } from "$lib/state/v12-effects.svelte"
 
   let {
     data,
-    exportedAt,
+    exportedAt = null,
     onReplay,
     replayDisabled = false,
     onDialogChange,
+    playKey = 0,
   }: {
     data: PageData
     exportedAt: string | null
     onReplay: () => void
     replayDisabled?: boolean
     onDialogChange?: (open: boolean) => void
+    playKey?: number
   } = $props()
 
   const ranges: ReadonlyArray<{ days: number | null; label: string }> = [
@@ -72,6 +74,10 @@
   let plotHeight = $state(250)
   let dragging = $state(false)
   let methodOpen = $state(false)
+  let hitEl = $state<HTMLDivElement>()
+  let pagerEl = $state<HTMLElement>()
+  let prevBtn = $state<HTMLButtonElement>()
+  let nextBtn = $state<HTMLButtonElement>()
 
   let band = $state<"all" | "pos" | "neu" | "neg">("all")
   let query = $state("")
@@ -84,7 +90,6 @@
     const answer = answerFor(score)
     return answer.charAt(0) + answer.slice(1).toLowerCase()
   }
-  const numberFormat = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const
 
   // Weekly chart series (strictly recorded weekly snapshots, never mixed with current export)
   const samples = $derived(weeklyRange(data.weeklySnapshots, days, exportedAt))
@@ -101,10 +106,16 @@
   )
 
   const xLabels = $derived(monthTicks(startMs, endMs, plotWidth, days))
+  // Faint 5-point gridlines between the labelled ticks (chartBounds snaps top/bottom to multiples of 5).
+  const minorTicks = $derived(
+    Array.from({ length: Math.round((bounds.top - bounds.bottom) / 5) + 1 }, (_, i) => bounds.bottom + i * 5).filter(
+      (tick) => !bounds.ticks.includes(tick)
+    )
+  )
   const inspectedPoint = $derived(selectedWeek === null ? null : (points[selectedWeek] ?? null))
   // Hero follows the scrubbed week; at rest it shows the live (time-decayed) verdict.
   const heroScore = $derived(inspectedPoint ? inspectedPoint.sample.verdictScore : current.finalScore)
-  // Semantic tone (pos/neu/neg) driving the verdict accent, glow, and score color
+  // Semantic tone (yes/mid/no) driving the verdict accent, glow, mark mood, and score color
   const verdictTone = $derived(current.totalAnalyzed ? verdictBandFor(heroScore) : null)
 
   // Sort the full eligible story set newest-first BEFORE slicing any page
@@ -130,6 +141,24 @@
   const inspectedIndex = $derived(filteredStories.findIndex((story) => story.hn_id === inspectedId))
   const inspectedStory = $derived(inspectedIndex >= 0 ? filteredStories[inspectedIndex] : null)
 
+  const storyLead = $derived.by(() => {
+    if (!filteredStories.length) return "No stories match the current filter."
+    const allShown = filteredStories.length === scopedStories.length
+    const count = allShown
+      ? `${formatInt(filteredStories.length)} ${filteredStories.length === 1 ? "story" : "stories"}`
+      : `${formatInt(filteredStories.length)} of ${formatInt(scopedStories.length)} ${scopedStories.length === 1 ? "story" : "stories"}`
+    const windowLabel = `rolling ${current.monthsAnalyzed}-month window`
+    if (inspectedPoint) {
+      return `${count} in the ${windowLabel} behind the week of ${formatMediumDate(inspectedPoint.sample.weekStart)}. Select a headline to read the analysis.`
+    }
+    return `${count} in the full archive. The verdict uses the ${windowLabel}. Select a headline to read the analysis.`
+  })
+
+  // Worst-case line keeps the controls below from shifting while the scope sentence changes.
+  const storyLeadSizer = $derived(
+    `${formatInt(data.permanentRecord.totalArticles)} of ${formatInt(data.permanentRecord.totalArticles)} stories in the rolling ${current.monthsAnalyzed}-month window behind the week of September 30, 2026. Select a headline to read the analysis.`
+  )
+
   $effect(() => {
     onDialogChange?.(inspectedId !== null)
   })
@@ -148,10 +177,20 @@
   function backToNow(): void {
     cueToggle()
     selectWeek(null)
+    // The Back-to-now button unmounts with the Historical state; keep focus on the chart control.
+    requestAnimationFrame(() => hitEl?.focus({ preventScroll: true }))
   }
 
   function onWindowKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape" && selectedWeek !== null && inspectedId === null) backToNow()
+    if (event.key !== "Escape" || selectedWeek === null || inspectedId !== null) return
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select, [contenteditable], dialog")
+    ) {
+      return
+    }
+    backToNow()
   }
 
   function xAt(time: number): number {
@@ -182,23 +221,107 @@
     }
   }
 
+  // One active pointer at a time. Mouse scrubs immediately; touch/pen waits for horizontal intent
+  // so a vertical swipe still scrolls the page (touch-action: pan-y) without changing the week.
+  let pointerId: number | null = null
+  let pointerStartX = 0
+  let pointerStartY = 0
+  let pointerMode: "pending" | "scrubbing" | null = null
+
+  function capturePointer(target: HTMLElement, id: number): void {
+    try {
+      target.setPointerCapture(id)
+    } catch {
+      // Capture is a convenience; pointer events still bubble if it fails.
+    }
+  }
+
   function onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || !(event.currentTarget instanceof HTMLElement)) return
-    dragging = true
+    if (pointerId !== null || !points.length) return
+    pointerId = event.pointerId
+    pointerStartX = event.clientX
+    pointerStartY = event.clientY
     hitLeft = event.currentTarget.getBoundingClientRect().left
-    event.currentTarget.setPointerCapture(event.pointerId)
-    pickNearest(event.clientX)
+    if (event.pointerType === "mouse") {
+      pointerMode = "scrubbing"
+      dragging = true
+      capturePointer(event.currentTarget, event.pointerId)
+      pickNearest(event.clientX)
+    } else {
+      pointerMode = "pending"
+    }
   }
 
   function onPointerMove(event: PointerEvent): void {
-    if (!dragging) return
+    if (event.pointerId !== pointerId || pointerMode === null) return
+    if (pointerMode === "pending") {
+      const dx = Math.abs(event.clientX - pointerStartX)
+      const dy = Math.abs(event.clientY - pointerStartY)
+      if (dx > 8 && dx > dy) {
+        pointerMode = "scrubbing"
+        dragging = true
+        if (event.currentTarget instanceof HTMLElement) {
+          capturePointer(event.currentTarget, event.pointerId)
+        }
+        pickNearest(event.clientX)
+      }
+      return
+    }
     pickNearest(event.clientX)
   }
 
-  function onPointerUp(event: PointerEvent): void {
-    if (dragging && event.currentTarget instanceof HTMLElement) {
-      dragging = false
+  function finishPointer(event: PointerEvent, cancelled: boolean): void {
+    if (event.pointerId !== pointerId) return
+    const pendingTap = !cancelled && event.type === "pointerup" && pointerMode === "pending"
+    if (pendingTap && event.currentTarget instanceof HTMLElement) {
+      hitLeft = event.currentTarget.getBoundingClientRect().left
     }
+    const target = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+    pointerId = null
+    pointerMode = null
+    dragging = false
+    if (pendingTap) pickNearest(event.clientX)
+    if (target && target.hasPointerCapture(event.pointerId)) {
+      target.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  function onPointerUp(event: PointerEvent): void {
+    finishPointer(event, false)
+  }
+
+  function onPointerCancel(event: PointerEvent): void {
+    finishPointer(event, true)
+  }
+
+  function onLostPointerCapture(event: PointerEvent): void {
+    if (event.pointerId !== pointerId) return
+    pointerId = null
+    pointerMode = null
+    dragging = false
+  }
+
+  async function stepPage(delta: number, button: HTMLButtonElement): Promise<void> {
+    const next = pageIndex + delta
+    if (next < 0 || next * PAGE_SIZE >= filteredStories.length) return
+    cueToggle()
+    pageIndex = next
+    await tick()
+    // Disabling the clicked edge button drops focus to <body>; move focus to the enabled sibling.
+    if (button.disabled) {
+      const sibling = delta > 0 ? prevBtn : nextBtn
+      sibling?.focus({ preventScroll: true })
+    }
+    pagerEl?.scrollIntoView({ block: "nearest" })
+  }
+
+  function onPreviousClick(event: MouseEvent): void {
+    if (event.currentTarget instanceof HTMLButtonElement) void stepPage(-1, event.currentTarget)
+  }
+
+  function onNextClick(event: MouseEvent): void {
+    if (event.currentTarget instanceof HTMLButtonElement) void stepPage(1, event.currentTarget)
   }
 
   function openStory(story: InfluentialArticle): void {
@@ -247,382 +370,422 @@
         <strong>is-ai-good-yet</strong>
         <span class="ph-scope">// Hacker News · AI coding tools</span>
       </a>
+      <span class="ph-leader" aria-hidden="true"></span>
       <div class="ph-header-right">
-        <a class="ph-link" href="#details">Key themes</a>
-        <a
-          class="ph-link"
-          href="#ph-method"
-          onclick={() => {
-            methodOpen = true
-          }}>Methodology</a
-        >
-        {#if page.url.searchParams.get("controls") === "1"}
-          <PhosphorFxBar {onReplay} {replayDisabled} />
-        {/if}
+        <nav class="ph-nav" aria-label="Page sections">
+          <a class="ph-link" href="#weekly">Weekly</a>
+          <a class="ph-link" href="#articles-table">Stories</a>
+          <a class="ph-link" href="#details">Key themes</a>
+          <a
+            class="ph-link"
+            href="#ph-method"
+            onclick={() => {
+              methodOpen = true
+            }}>Methodology</a
+          >
+        </nav>
+        <PhosphorFxBar {onReplay} {replayDisabled} />
       </div>
     </div>
   </header>
 
   <main class="ph-wrap ph-main">
-    <!-- VERDICT: live at rest; follows the scrubbed week while inspecting history -->
+    <!-- VERDICT: restored V1 display, live at rest and follows the scrubbed week in history -->
     <section
       id="home"
       tabindex="-1"
-      class={`ph-hero${verdictTone ? ` ph-tone-${verdictTone}` : ""}`}
+      class={`ph-panel ph-verdict-panel scr-panel${verdictTone ? ` ph-tone-${verdictTone}` : ""}`}
       aria-labelledby="ph-verdict-heading"
     >
-      <div class="ph-hero-left">
-        <p class="ph-prompt"><span class="ph-sigil" aria-hidden="true">&gt;</span> Is AI &ldquo;good&rdquo; yet?</p>
-        <h1 id="ph-verdict-heading" class="ph-verdict">
-          {#if current.totalAnalyzed}
-            {verdictLabel(heroScore)}.
-          {:else}
-            Unavailable.
-          {/if}
-        </h1>
-      </div>
+      <p class="ph-strip scr-bar">
+        <span>Verdict</span>
+        <span class="ph-strip-fill" aria-hidden="true"></span>
+        {#if current.totalAnalyzed}<span>{inspectedPoint ? "History" : "Live"}</span>{/if}
+      </p>
 
-      {#if current.totalAnalyzed}
-        <div class="ph-hero-right" aria-label={inspectedPoint ? "Historical verdict score" : "Current verdict score"}>
-          <p class="ph-kicker">
-            {#if inspectedPoint}
-              Week of {formatMediumDate(inspectedPoint.sample.weekStart)}
-            {:else}
-              Current verdict score
-            {/if}
-          </p>
-          <p class="ph-score">
-            <strong
-              ><NumberFlow
-                value={heroScore}
-                format={numberFormat}
-                animated={v12Effects.motionOK}
-                respectMotionPreference
-                transformTiming={{ duration: 220, easing: "ease-out" }}
-                spinTiming={{ duration: 220, easing: "ease-out" }}
-              /></strong
-            ><span>/100</span>
-          </p>
-          <p class="ph-thresholds">
-            {#if inspectedPoint}
-              <button type="button" class="ph-back" onclick={backToNow}>← Back to now</button>
-              · Esc
-            {:else}
-              Yes ≥ {YES_FLOOR} · No &lt; {NO_CEILING}{#if exportedAt} · Updated {exportedAt.slice(0, 10)}{/if}
-            {/if}
-          </p>
-        </div>
-      {/if}
+      <div class="ph-panel-body">
+        {#key playKey}
+          <VerdictDisplay
+            {current}
+            snapshot={inspectedPoint?.sample ?? null}
+            {exportedAt}
+            tone={verdictTone}
+            {onReplay}
+            {replayDisabled}
+            onBackToNow={backToNow}
+          />
+        {/key}
+      </div>
     </section>
 
-    <!-- DOMINANT WEEKLY HISTORY SCOPE -->
-    <section id="weekly" class="ph-panel" aria-labelledby="ph-scope-heading">
-      <div class="ph-panel-head">
-        <div>
+    <!-- WEEKLY HISTORY SCOPE -->
+    <section id="weekly" tabindex="-1" class="ph-panel ph-scope-panel scr-panel" aria-labelledby="ph-scope-heading">
+        <div class="ph-strip scr-bar">
           <h2 id="ph-scope-heading">Weekly sentiment</h2>
-          <p class="ph-sub">
-            Drag across the chart to travel back in time. The verdict above and the story list below follow the selected week.
-          </p>
+          <span class="ph-strip-fill" aria-hidden="true"></span>
+          {#if points.length}<span>{points.length} {points.length === 1 ? "week" : "weeks"}</span>{/if}
         </div>
-        <div class="ph-ranges" role="group" aria-label="Weekly history range">
-          {#each ranges as range (range.label)}
-            <button
-              type="button"
-              class="ph-btn"
-              aria-pressed={days === range.days}
-              onclick={() => {
-                cueToggle()
-                days = range.days
-                selectWeek(null)
-              }}
-            >
-              {range.label}
-            </button>
-          {/each}
-        </div>
-      </div>
 
-      {#if points.length}
-        <figure class="ph-figure">
-          <div class="ph-scope-grid">
-            <div class="ph-yaxis" aria-hidden="true">
-              {#each bounds.ticks as tick (tick)}
-                <span style:top={`${(100 * yAt(tick)) / plotHeight}%`}>{tick}</span>
-              {/each}
-            </div>
-
-            <div class="ph-screen" bind:clientWidth={plotWidth} bind:clientHeight={plotHeight}>
-              <svg viewBox={`0 0 ${plotWidth} ${plotHeight}`} aria-hidden="true">
-                <!-- NOT YET threshold zone (45-55) -->
-                <rect
-                  class="ph-band"
-                  x="0"
-                  y={yAt(YES_FLOOR)}
-                  width={plotWidth}
-                  height={Math.max(0, yAt(NO_CEILING) - yAt(YES_FLOOR))}
-                />
-
-                <!-- Horizontal ticks & thresholds -->
-                {#each bounds.ticks as tick (tick)}
-                  <line
-                    class:ph-threshold-yes={tick === YES_FLOOR}
-                    class:ph-threshold-no={tick === NO_CEILING}
-                    class:ph-gridline={tick !== YES_FLOOR && tick !== NO_CEILING}
-                    x1="0"
-                    x2={plotWidth}
-                    y1={yAt(tick)}
-                    y2={yAt(tick)}
-                  />
-                {/each}
-
-                <!-- Vertical month gridlines -->
-                {#each xLabels as tickMs (tickMs)}
-                  <line
-                    class="ph-gridline"
-                    x1={xAt(tickMs)}
-                    x2={xAt(tickMs)}
-                    y1={yAt(bounds.top)}
-                    y2={yAt(bounds.bottom)}
-                  />
-                {/each}
-
-                <!-- Connecting guides between adjacent recorded weeks (halo + beam core) -->
-                {#each points as point, index (point.sample.week)}
-                  {#if index > 0}
-                    <line
-                      class="ph-trace-glow"
-                      x1={points[index - 1].x}
-                      x2={point.x}
-                      y1={points[index - 1].y}
-                      y2={point.y}
-                    />
-                    <line
-                      class="ph-trace"
-                      x1={points[index - 1].x}
-                      x2={point.x}
-                      y1={points[index - 1].y}
-                      y2={point.y}
-                    />
-                  {/if}
-                {/each}
-
-                <!-- Recorded weekly snapshot dots -->
-                {#each points as point, index (point.sample.week)}
-                  <circle
-                    class:ph-dot-latest={index === points.length - 1}
-                    class="ph-dot"
-                    cx={point.x}
-                    cy={point.y}
-                    r={index === points.length - 1 ? 3.5 : plotWidth < 460 ? 1.8 : 2.3}
-                  />
-                {/each}
-
-                {#if inspectedPoint}
-                  <line
-                    class="ph-cursor"
-                    x1={inspectedPoint.x}
-                    x2={inspectedPoint.x}
-                    y1={yAt(bounds.top)}
-                    y2={yAt(bounds.bottom)}
-                  />
-                  <circle class="ph-dot-active" cx={inspectedPoint.x} cy={inspectedPoint.y} r="5" />
-                {/if}
-              </svg>
-
-              <div class="ph-zone-tags" aria-hidden="true">
-                <span class="ph-zone-tag ph-zone-yes" style:top={`${(100 * yAt(YES_FLOOR)) / plotHeight}%`}>
-                  Yes ≥ {YES_FLOOR}
-                </span>
-                <span
-                  class="ph-zone-tag ph-zone-mid"
-                  style:top={`${(50 * (yAt(YES_FLOOR) + yAt(NO_CEILING))) / plotHeight}%`}
+        <div class="ph-panel-body">
+          <div class="ph-scope-head">
+            <p class="ph-sub">
+              Drag across the trace to travel back in time. The verdict and the story list follow the selected week.
+            </p>
+            <div class="ph-seg ph-ranges" role="group" aria-label="Weekly history range">
+              {#each ranges as range (range.label)}
+                <button
+                  type="button"
+                  class="ph-btn"
+                  aria-pressed={days === range.days}
+                  onclick={() => {
+                    cueToggle()
+                    days = range.days
+                    selectWeek(null)
+                  }}
                 >
-                  Not yet
-                </span>
-                <span class="ph-zone-tag ph-zone-no" style:top={`${(100 * yAt(NO_CEILING)) / plotHeight}%`}>
-                  No &lt; {NO_CEILING}
-                </span>
-              </div>
-
-              <!-- Week inspector: pointer scrub + ARIA slider semantics on the chart itself -->
-              <div
-                class="ph-hit"
-                role="slider"
-                tabindex="0"
-                aria-label="Inspect recorded week"
-                aria-valuemin={0}
-                aria-valuemax={Math.max(0, points.length - 1)}
-                aria-valuenow={selectedWeek ?? points.length - 1}
-                aria-valuetext={inspectedPoint
-                  ? `Week of ${formatMediumDate(inspectedPoint.sample.weekStart)}, score ${inspectedPoint.sample.verdictScore.toFixed(1)}, ${verdictLabel(inspectedPoint.sample.verdictScore)}`
-                  : `Latest recorded week ${formatMediumDate(points[points.length - 1].sample.weekStart)}, score ${points[points.length - 1].sample.verdictScore.toFixed(1)}`}
-                onpointerdown={onPointerDown}
-                onpointermove={onPointerMove}
-                onpointerup={onPointerUp}
-                onpointercancel={onPointerUp}
-                onkeydown={onHitKeydown}
-              ></div>
-            </div>
-
-            <div class="ph-xaxis" aria-hidden="true">
-              {#each xLabels as tickMs (tickMs)}
-                <span style:left={`${(100 * xAt(tickMs)) / plotWidth}%`}>{formatMonthLabel(tickMs)}</span>
+                  {range.label}
+                </button>
               {/each}
             </div>
           </div>
 
-          <figcaption class="ph-scrub-bar">
-            <output class="ph-readout">
-              {#if inspectedPoint}
-                <span>Week of {inspectedPoint.sample.weekStart}</span>
-                <strong class={`ph-read-${verdictBandFor(inspectedPoint.sample.verdictScore)}`}>
-                  {inspectedPoint.sample.verdictScore.toFixed(1)} · {verdictLabel(inspectedPoint.sample.verdictScore)}
-                </strong>
-                <span>{formatInt(scopedStories.length)} stories in window</span>
-              {:else}
-                <span>
-                  {points.length} recorded weeks &middot; latest {points[points.length - 1].sample.weekStart} ({points[
-                    points.length - 1
-                  ].sample.verdictScore.toFixed(1)})
-                </span>
-              {/if}
-            </output>
-          </figcaption>
-        </figure>
-      {:else}
-        <p class="ph-empty">No weekly snapshots in this range.</p>
-      {/if}
-    </section>
+          {#if points.length}
+            <figure class="ph-figure">
+              <div class="ph-scope-grid">
+                <div class="ph-yaxis" aria-hidden="true">
+                  {#each bounds.ticks as tick (tick)}
+                    <span
+                      class:ph-tick-yes={tick === YES_FLOOR}
+                      class:ph-tick-no={tick === NO_CEILING}
+                      style:top={`${(100 * yAt(tick)) / plotHeight}%`}>{tick}</span
+                    >
+                  {/each}
+                </div>
+
+                <div class="ph-screen" bind:clientWidth={plotWidth} bind:clientHeight={plotHeight}>
+                  <svg viewBox={`0 0 ${plotWidth} ${plotHeight}`} aria-hidden="true">
+                    <defs>
+                      <pattern
+                        id="ph-hatch-yes"
+                        width="7"
+                        height="7"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(45)"
+                      >
+                        <line class="ph-hatch-yes" x1="0" y1="0" x2="0" y2="7" />
+                      </pattern>
+                      <pattern
+                        id="ph-hatch-no"
+                        width="5"
+                        height="5"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(-45)"
+                      >
+                        <line class="ph-hatch-no" x1="0" y1="0" x2="0" y2="5" />
+                      </pattern>
+                    </defs>
+
+                    <!-- Zones: YES ≥ 55 (open hatch), NOT YET 45 to <55 (flat wash), NO < 45 (tight counter-hatch) -->
+                    <rect class="ph-fill-yes" x="0" y="0" width={plotWidth} height={Math.max(0, yAt(YES_FLOOR))} />
+                    <rect
+                      class="ph-band"
+                      x="0"
+                      y={yAt(YES_FLOOR)}
+                      width={plotWidth}
+                      height={Math.max(0, yAt(NO_CEILING) - yAt(YES_FLOOR))}
+                    />
+                    <rect
+                      class="ph-fill-no"
+                      x="0"
+                      y={yAt(NO_CEILING)}
+                      width={plotWidth}
+                      height={Math.max(0, plotHeight - yAt(NO_CEILING))}
+                    />
+
+                    <!-- Minor 5-point grid, then labelled ticks & thresholds -->
+                    {#each minorTicks as tick (tick)}
+                      <line class="ph-gridline-minor" x1="0" x2={plotWidth} y1={yAt(tick)} y2={yAt(tick)} />
+                    {/each}
+                    {#each bounds.ticks as tick (tick)}
+                      <line
+                        class:ph-threshold-yes={tick === YES_FLOOR}
+                        class:ph-threshold-no={tick === NO_CEILING}
+                        class:ph-gridline={tick !== YES_FLOOR && tick !== NO_CEILING}
+                        x1="0"
+                        x2={plotWidth}
+                        y1={yAt(tick)}
+                        y2={yAt(tick)}
+                      />
+                    {/each}
+
+                    <!-- Vertical month gridlines -->
+                    {#each xLabels as tickMs (tickMs)}
+                      <line
+                        class="ph-gridline"
+                        x1={xAt(tickMs)}
+                        x2={xAt(tickMs)}
+                        y1={yAt(bounds.top)}
+                        y2={yAt(bounds.bottom)}
+                      />
+                    {/each}
+
+                    <!-- Connecting guides between adjacent recorded weeks (halo + beam core) -->
+                    {#each points as point, index (point.sample.week)}
+                      {@const pointBand = verdictBandFor(point.sample.verdictScore)}
+                      {#if index > 0}
+                        <line
+                          class={`ph-trace-glow ph-trace-glow-${pointBand}`}
+                          x1={points[index - 1].x}
+                          x2={point.x}
+                          y1={points[index - 1].y}
+                          y2={point.y}
+                        />
+                        <line
+                          class={`ph-trace ph-trace-${pointBand}`}
+                          x1={points[index - 1].x}
+                          x2={point.x}
+                          y1={points[index - 1].y}
+                          y2={point.y}
+                        />
+                      {/if}
+                    {/each}
+
+                    <!-- Recorded weekly snapshot dots -->
+                    {#each points as point, index (point.sample.week)}
+                      {@const pointBand = verdictBandFor(point.sample.verdictScore)}
+                      <circle
+                        class:ph-dot-latest={index === points.length - 1}
+                        class={`ph-dot ph-dot-${pointBand}`}
+                        cx={point.x}
+                        cy={point.y}
+                        r={index === points.length - 1 ? 3.5 : plotWidth < 460 ? 1.8 : 2.3}
+                      />
+                    {/each}
+
+                    {#if inspectedPoint}
+                      <line
+                        class="ph-cursor"
+                        x1={inspectedPoint.x}
+                        x2={inspectedPoint.x}
+                        y1={yAt(bounds.top)}
+                        y2={yAt(bounds.bottom)}
+                      />
+                      <line class="ph-cursor" x1="0" x2={plotWidth} y1={inspectedPoint.y} y2={inspectedPoint.y} />
+                      <circle class="ph-dot-halo" cx={inspectedPoint.x} cy={inspectedPoint.y} r="10" />
+                      <circle class="ph-dot-active" cx={inspectedPoint.x} cy={inspectedPoint.y} r="5" />
+                    {/if}
+                  </svg>
+
+                  <!-- Week inspector: pointer scrub + ARIA slider semantics on the chart itself -->
+                  <div
+                    class="ph-hit"
+                    bind:this={hitEl}
+                    role="slider"
+                    tabindex="0"
+                    aria-label="Inspect recorded week"
+                    aria-valuemin={0}
+                    aria-valuemax={Math.max(0, points.length - 1)}
+                    aria-valuenow={selectedWeek ?? points.length - 1}
+                    aria-valuetext={inspectedPoint
+                      ? `Week of ${formatMediumDate(inspectedPoint.sample.weekStart)}, score ${inspectedPoint.sample.verdictScore.toFixed(1)}, ${verdictLabel(inspectedPoint.sample.verdictScore)}`
+                      : `Latest recorded week ${formatMediumDate(points[points.length - 1].sample.weekStart)}, score ${points[points.length - 1].sample.verdictScore.toFixed(1)}`}
+                    onpointerdown={onPointerDown}
+                    onpointermove={onPointerMove}
+                    onpointerup={onPointerUp}
+                    onpointercancel={onPointerCancel}
+                    onlostpointercapture={onLostPointerCapture}
+                    onkeydown={onHitKeydown}
+                  ></div>
+                </div>
+
+                <div class="ph-xaxis" aria-hidden="true">
+                  {#each xLabels as tickMs (tickMs)}
+                    <span style:left={`${(100 * xAt(tickMs)) / plotWidth}%`}>{formatMonthLabel(tickMs)}</span>
+                  {/each}
+                </div>
+              </div>
+
+              <!-- Zone key lives below the plot so no text ever sits over the trace. -->
+              <ul class="ph-legend" aria-hidden="true">
+                <li><span class="ph-sw ph-sw-yes"></span>Yes ≥ {YES_FLOOR}</li>
+                <li><span class="ph-sw ph-sw-mid"></span>Not yet {NO_CEILING} to &lt;{YES_FLOOR}</li>
+                <li><span class="ph-sw ph-sw-no"></span>No &lt; {NO_CEILING}</li>
+              </ul>
+
+              <figcaption class="ph-scrub-bar">
+                <!-- Always three cells, so the readout keeps one height while scrubbing. -->
+                <output class="ph-readout">
+                  {#if inspectedPoint}
+                    <span class="ph-cell"><span class="ph-k">Week</span><span class="ph-v">{inspectedPoint.sample.weekStart}</span></span>
+                    <span class="ph-cell">
+                      <span class="ph-k">Score</span>
+                      <strong class={`ph-v ph-read-${verdictBandFor(inspectedPoint.sample.verdictScore)}`}>
+                        {inspectedPoint.sample.verdictScore.toFixed(1)} · {verdictLabel(inspectedPoint.sample.verdictScore)}
+                      </strong>
+                    </span>
+                    <span class="ph-cell">
+                      <span class="ph-k">Stories</span>
+                      <span class="ph-v">{formatInt(scopedStories.length)} in window</span>
+                    </span>
+                  {:else}
+                    {@const latest = points[points.length - 1].sample}
+                    <span class="ph-cell">
+                      <span class="ph-k">Recorded</span>
+                      <span class="ph-v">{points.length} {points.length === 1 ? "week" : "weeks"}</span>
+                    </span>
+                    <span class="ph-cell"><span class="ph-k">Latest week</span><span class="ph-v">{latest.weekStart}</span></span>
+                    <span class="ph-cell">
+                      <span class="ph-k">Latest score</span>
+                      <span class="ph-v">{latest.verdictScore.toFixed(1)}</span>
+                    </span>
+                  {/if}
+                </output>
+                <p class="ph-keys">
+                  <span><kbd class="scr-key">←</kbd><kbd class="scr-key">→</kbd> Step week</span>
+                  <span><kbd class="scr-key">Home</kbd><kbd class="scr-key">End</kbd> Earliest / latest week</span>
+                  <span><kbd class="scr-key">Esc</kbd> Back to now</span>
+                </p>
+              </figcaption>
+            </figure>
+          {:else}
+            <p class="ph-empty">No weekly snapshots in this range.</p>
+          {/if}
+        </div>
+      </section>
 
     <!-- NEWEST-FIRST HN EVIDENCE STREAM -->
-    <section id="articles-table" class="ph-evidence" aria-labelledby="ph-feed-heading">
-      <div class="ph-panel-head">
-        <div>
-          <h2 id="ph-feed-heading">Hacker News stories</h2>
-          <p class="ph-sub">
-            {formatInt(filteredStories.length)} {filteredStories.length === 1 ? "story" : "stories"}{#if inspectedPoint}
-              behind the verdict for the week of {formatMediumDate(inspectedPoint.sample.weekStart)} (12-month window){/if}. Select a headline to read the analysis.
-          </p>
-        </div>
+    <section id="articles-table" tabindex="-1" class="ph-evidence ph-panel scr-panel" aria-labelledby="ph-feed-heading">
+      <div class="ph-strip scr-bar">
+        <h2 id="ph-feed-heading">Hacker News stories</h2>
+        <span class="ph-strip-fill" aria-hidden="true"></span>
       </div>
 
-      <div class="ph-tools">
-        <div class="ph-chips" role="group" aria-label="Filter stories by sentiment">
-          {#each bandFilters as filter (filter.key)}
-            <button
-              type="button"
-              class="ph-btn"
-              aria-pressed={band === filter.key}
-              onclick={() => {
+      <div class="ph-panel-body">
+        <p class="ph-sub">
+          <span class="ph-sub-sizer" aria-hidden="true">{storyLeadSizer}</span>
+          <span class="ph-sub-live">{storyLead}</span>
+        </p>
+
+        <div class="ph-tools">
+          <div class="ph-seg ph-chips" role="group" aria-label="Filter stories by sentiment">
+            {#each bandFilters as filter (filter.key)}
+              <button
+                type="button"
+                class="ph-btn"
+                aria-pressed={band === filter.key}
+                onclick={() => {
+                  cueToggle()
+                  band = filter.key
+                  pageIndex = 0
+                }}
+              >
+                {filter.label}
+              </button>
+            {/each}
+          </div>
+
+          <label class="ph-field ph-grep">
+            <span>Search</span>
+            <input
+              type="search"
+              bind:value={query}
+              oninput={() => {
+                pageIndex = 0
+              }}
+              placeholder="Title, topic or domain"
+              autocomplete="off"
+            />
+          </label>
+
+          <label class="ph-field ph-sort">
+            <span>Sort by</span>
+            <select
+              bind:value={sortKey}
+              onchange={() => {
                 cueToggle()
-                band = filter.key
                 pageIndex = 0
               }}
             >
-              {filter.label}
-            </button>
-          {/each}
+              {#each sortOptions as option (option.key)}
+                <option value={option.key}>{option.label}</option>
+              {/each}
+            </select>
+          </label>
         </div>
 
-        <label class="ph-grep">
-          <span>Search</span>
-          <input
-            type="search"
-            bind:value={query}
-            oninput={() => {
-              pageIndex = 0
-            }}
-            placeholder="Title, topic or domain"
-            autocomplete="off"
-          />
-        </label>
+        {#if visibleStories.length}
+          <div class="ph-cols" aria-hidden="true">
+            <span>Posted</span>
+            <span>Sentiment</span>
+            <span>Story</span>
+            <span class="num">Points</span>
+            <span class="num">Comments</span>
+          </div>
 
-        <label class="ph-sort">
-          <span>Sort by</span>
-          <select
-            bind:value={sortKey}
-            onchange={() => {
-              cueToggle()
-              pageIndex = 0
-            }}
-          >
-            {#each sortOptions as option (option.key)}
-              <option value={option.key}>{option.label}</option>
+          <ul class="ph-list">
+            {#each visibleStories as story (story.hn_id)}
+              {@const storyBand = sentimentBand(story.sentiment_score)}
+              {@const domain = hostnameOf(story.url)}
+              <li>
+                <button
+                  type="button"
+                  class="ph-row"
+                  onclick={() => openStory(story)}
+                  onpointerenter={() => cueHover(story.sentiment_score * 50)}
+                >
+                  <span class="ph-date">{formatIsoDate(story)}</span>
+                  <span class={`ph-sent ph-sent-${storyBand}`}>{bandScore(story.sentiment_score)}</span>
+                  <span class="ph-title">
+                    <strong>{story.hn_title}</strong>
+                    {#if domain}<small>{domain}</small>{/if}
+                  </span>
+                  <span class="ph-num"
+                    ><span class="sr-only">Points: </span><span class="ph-mob-k" aria-hidden="true">Points: </span
+                    >{formatInt(story.hn_score)}</span
+                  >
+                  <span class="ph-num"
+                    ><span class="sr-only">Comments: </span><span class="ph-mob-k" aria-hidden="true">Comments: </span
+                    >{formatInt(story.hn_comments)}</span
+                  >
+                </button>
+              </li>
             {/each}
-          </select>
-        </label>
+          </ul>
+
+          <nav class="ph-pager" bind:this={pagerEl} aria-label="Story pages">
+            <button
+              type="button"
+              class="ph-btn"
+              bind:this={prevBtn}
+              disabled={pageIndex === 0}
+              onclick={onPreviousClick}
+            >Previous</button
+            >
+            <span>
+              {formatInt(pageIndex * PAGE_SIZE + 1)}–{formatInt(pageIndex * PAGE_SIZE + visibleStories.length)} of {formatInt(
+                filteredStories.length
+              )}
+            </span>
+            <button
+              type="button"
+              class="ph-btn"
+              bind:this={nextBtn}
+              disabled={(pageIndex + 1) * PAGE_SIZE >= filteredStories.length}
+              onclick={onNextClick}
+            >Next</button
+            >
+          </nav>
+        {:else}
+          <p class="ph-empty">No stories match the current filter.</p>
+        {/if}
       </div>
-
-      {#if visibleStories.length}
-        <div class="ph-cols" aria-hidden="true">
-          <span>Posted</span>
-          <span>Sentiment</span>
-          <span>Story</span>
-          <span class="num">Points</span>
-          <span class="num">Comments</span>
-        </div>
-
-        <ul class="ph-list">
-          {#each visibleStories as story (story.hn_id)}
-            {@const storyBand = sentimentBand(story.sentiment_score)}
-            {@const domain = hostnameOf(story.url)}
-            <li>
-              <button
-                type="button"
-                class="ph-row"
-                onclick={() => openStory(story)}
-                onpointerenter={() => cueHover(story.sentiment_score * 50)}
-              >
-                <span class="ph-date">{formatIsoDate(story)}</span>
-                <span class={`ph-sent ph-sent-${storyBand}`}>
-                  {bandScore(story.sentiment_score)}
-                </span>
-                <span class="ph-title">
-                  <strong>{story.hn_title}</strong>
-                  {#if domain}<small>{domain}</small>{/if}
-                </span>
-                <span class="ph-num"><span class="ph-mob-k">Points: </span>{formatInt(story.hn_score)}</span>
-                <span class="ph-num"><span class="ph-mob-k">Comments: </span>{formatInt(story.hn_comments)}</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-
-        <nav class="ph-pager" aria-label="Story pages">
-          <button
-            type="button"
-            class="ph-btn"
-            disabled={pageIndex === 0}
-            onclick={() => {
-              cueToggle()
-              pageIndex -= 1
-            }}>Previous</button
-          >
-          <span>
-            {pageIndex * PAGE_SIZE + 1}–{pageIndex * PAGE_SIZE + visibleStories.length} of {formatInt(
-              filteredStories.length
-            )}
-          </span>
-          <button
-            type="button"
-            class="ph-btn"
-            disabled={(pageIndex + 1) * PAGE_SIZE >= filteredStories.length}
-            onclick={() => {
-              cueToggle()
-              pageIndex += 1
-            }}>Next</button
-          >
-        </nav>
-      {:else}
-        <p class="ph-empty">No stories match the current filter.</p>
-      {/if}
     </section>
 
     <PhosphorMoreInfo quotes={data.detailQuotes} />
 
     <!-- METHODOLOGY (sample size, rolling window, and weighting live exclusively here) -->
-    <details id="ph-method" class="ph-method" bind:open={methodOpen}>
-      <summary>Methodology <code aria-hidden="true">/methodology.txt</code></summary>
+    <details id="ph-method" tabindex="-1" class="ph-method scr-panel" bind:open={methodOpen}>
+      <summary><span class="ph-caret" aria-hidden="true"></span>Methodology <code aria-hidden="true">/methodology.txt</code></summary>
       <div class="ph-method-body">
         {#if current.totalAnalyzed}
           <p>
@@ -644,8 +807,8 @@
     </details>
 
     <footer class="ph-footer">
-      <div>
-        <div>Hacker News sentiment on AI-assisted coding.</div>
+      <div class="ph-foot-meta">
+        <div><span class="ph-sigil" aria-hidden="true">&gt;</span> Hacker News sentiment on AI-assisted coding.</div>
         <div>Unique visitors: <strong><VisitorCounter animated={v12Effects.motionOK} /></strong></div>
       </div>
       <nav aria-label="Source links">
@@ -675,44 +838,64 @@
     min-height: 100vh;
     background: var(--td-ground);
     color: var(--td-ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.875rem;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
+    /* Faint top bloom so the workspace reads as lit glass rather than flat black. */
+    background-image: radial-gradient(
+      ellipse 70% 32rem at 50% 0,
+      color-mix(in oklch, var(--td-accent) 7%, transparent),
+      transparent 72%
+    );
+    background-repeat: no-repeat;
   }
 
-
+  /* ~1160px centered workspace; header and main share the same column edges. */
   .ph-wrap {
-    width: min(100%, 72rem);
+    width: min(100%, 72.5rem);
     margin-inline: auto;
     padding-inline: clamp(0.85rem, 3vw, 2rem);
   }
 
+  /* Header: compact mono bar, brand + dotted leader + anchors. */
   .ph-header {
-    position: sticky;
-    top: 0;
+    position: static;
     z-index: 20;
     background: var(--td-ground);
-    border-bottom: 1px solid var(--td-rule);
+    border-bottom: 1px solid var(--td-frame);
+    box-shadow: 0 0.7rem 1.4rem -1.1rem var(--td-glow);
   }
 
   .ph-header-row {
-    min-height: 3.1rem;
+    min-height: 3rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    padding-block: 0.4rem;
+    gap: 0.35rem 0.9rem;
+    padding-block: 0.45rem;
     font-size: var(--ph-caption);
+    font-family: var(--font-mono);
   }
 
   .ph-brand {
     display: flex;
-    align-items: center;
-    gap: 0.45rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    min-width: 0;
     color: inherit;
     text-decoration: none;
+  }
+
+  .ph-brand strong {
+    font-family: var(--td-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--td-ink-bright);
+    text-shadow: var(--td-bloom);
   }
 
   .ph-sigil {
@@ -720,227 +903,316 @@
   }
 
   .ph-scope {
-    color: var(--td-faint);
+    color: var(--td-muted);
+  }
+
+  .ph-leader {
+    flex: 1 1 2rem;
+    min-width: 1.5rem;
+    height: 0;
+    align-self: center;
+    border-top: 2px dotted var(--td-rule);
   }
 
   .ph-header-right {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.55rem 0.9rem;
+    gap: 0.4rem 1rem;
+  }
+
+  .ph-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
   }
 
   .ph-link {
     color: var(--td-muted);
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    transition: color 140ms var(--ease-swift);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.28em;
+    font-family: var(--font-mono);
+    transition:
+      background-color 120ms var(--ease-swift),
+      color 120ms var(--ease-swift),
+      box-shadow 120ms var(--ease-swift);
   }
 
+  /* Selective inversion: brand and anchors flip to a bright block; the shadow widens it without shifting layout. */
   .ph-link:hover,
-  .ph-link:focus-visible {
-    color: var(--td-accent);
+  .ph-link:focus-visible,
+  .ph-brand:hover,
+  .ph-brand:focus-visible {
+    background: var(--td-accent);
+    color: var(--td-ground);
+    text-decoration: none;
+    box-shadow:
+      -0.35rem 0 0 var(--td-accent),
+      0.35rem 0 0 var(--td-accent);
+  }
+
+  .ph-brand:hover :is(strong, .ph-sigil, .ph-scope),
+  .ph-brand:focus-visible :is(strong, .ph-sigil, .ph-scope) {
+    color: var(--td-ground);
+    text-shadow: none;
   }
 
   .ph-main {
-    padding-block: clamp(1.25rem, 3vw, 2rem) 3.5rem;
+    padding-block: clamp(1.1rem, 3vw, 1.75rem) 3.5rem;
     display: grid;
-    gap: clamp(1.4rem, 3vw, 2.25rem);
+    gap: clamp(1.4rem, 3vw, 2rem);
   }
 
-  /* Hero */
-  .ph-hero {
+  .ph-main > * {
+    min-width: 0;
+  }
+
+  .ph-panel {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--td-rule);
+    flex-direction: column;
+    min-width: 0;
+    box-shadow:
+      0 0 2.2rem -1rem var(--td-glow),
+      inset 0 0 2.6rem -1.6rem var(--td-glow);
   }
 
-  .ph-hero:focus {
-    outline: none;
+  .ph-panel-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(0.9rem, 2.2vw, 1.25rem);
   }
 
-  .ph-prompt {
-    margin: 0 0 0.3rem;
-    color: var(--td-muted);
-    font-size: 0.92rem;
+  /* Title strip: filled bar with the heading, a diagonal fill, and a trailing status. */
+  .ph-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-family: var(--font-mono);
   }
 
-  /* Verdict tone: semantic sentiment color drives the hero accent via scoped vars */
+  .ph-strip h2 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+  }
+
+  .ph-strip-fill {
+    flex: 1;
+    min-width: 0.75rem;
+    height: 0.6rem;
+    background: repeating-linear-gradient(
+      45deg,
+      color-mix(in oklch, var(--td-ground) 60%, transparent) 0 1px,
+      transparent 1px 4px
+    );
+  }
+
+  /* Verdict tone: semantic sentiment color drives the restored display via scoped vars */
   .ph-tone-yes {
     --td-verdict: var(--td-pos);
+    --td-verdict-ink: var(--td-pos-ink, var(--td-pos));
     --td-verdict-glow: var(--td-pos-soft);
   }
 
   .ph-tone-mid {
     --td-verdict: var(--td-neu);
+    --td-verdict-ink: var(--td-neu-ink, var(--td-neu));
     --td-verdict-glow: var(--td-neu-soft);
   }
 
   .ph-tone-no {
     --td-verdict: var(--td-neg);
+    --td-verdict-ink: var(--td-neg-ink, var(--td-neg));
     --td-verdict-glow: var(--td-neg-soft);
   }
 
-  .ph-verdict {
+  /* Weekly panel */
+  .ph-sub {
     margin: 0;
-    font-size: clamp(2.8rem, 8.5vw, 5.4rem);
-    line-height: 0.94;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    word-spacing: -0.18em;
-    color: var(--td-verdict, var(--td-ink-bright));
-    text-shadow: 0 0 0.35em var(--td-verdict-glow, var(--td-glow));
-  }
-
-  .ph-hero-right {
-    text-align: right;
-  }
-
-  .ph-kicker {
-    margin: 0;
-    font-size: var(--ph-caption);
+    max-width: 62ch;
+    display: grid;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
     color: var(--td-muted);
   }
 
-  .ph-score {
-    margin: 0.15rem 0 0.25rem;
-    line-height: 1;
-    white-space: nowrap;
+  .ph-sub > * {
+    grid-area: 1 / 1;
   }
 
-  .ph-score strong {
-    font-size: clamp(1.9rem, 4.4vw, 2.9rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    color: var(--td-verdict, var(--td-ink-bright));
+  .ph-sub-sizer {
+    visibility: hidden;
   }
 
-  .ph-score span {
-    margin-left: 0.2rem;
-    color: var(--td-muted);
-    font-size: 0.85rem;
-  }
-
-  .ph-thresholds {
-    margin: 0;
-    font-size: 0.75rem;
-    color: var(--td-faint);
-  }
-
-  /* Scope panel */
-  .ph-panel {
-    border: 1px solid var(--td-rule);
-    background: var(--td-surface);
-    padding: clamp(0.85rem, 2.2vw, 1.35rem);
-  }
-
-  .ph-panel-head {
+  .ph-scope-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
+    gap: 0.75rem 1.25rem;
   }
 
-  h2 {
-    margin: 0;
-    font-size: var(--ph-section-heading);
-    line-height: 1.25;
-    letter-spacing: -0.035em;
-    font-weight: 600;
-    color: var(--td-ink);
+  .ph-scope-head .ph-sub {
+    flex: 1 1 16rem;
   }
 
-  .ph-sub {
-    margin: 0.4rem 0 0;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    color: var(--td-muted);
-  }
-
-  .ph-ranges {
-    display: flex;
-    gap: 0.3rem;
+  /* Segmented control: one square frame, shared dividers. Pressed = filled; hover/focus = lit underline, so the two never read alike. */
+  .ph-seg {
+    display: inline-flex;
+    max-width: 100%;
+    border: 1px solid var(--td-frame);
   }
 
   .ph-btn {
-    min-height: 2rem;
-    padding: 0 0.65rem;
-    border: 1px solid var(--td-rule);
-    background: var(--td-ground);
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--td-muted);
     font: inherit;
     font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     cursor: pointer;
     white-space: nowrap;
+    font-family: var(--font-mono);
     transition:
-      background-color 140ms var(--ease-swift),
-      border-color 140ms var(--ease-swift),
-      color 140ms var(--ease-swift);
+      background-color 120ms var(--ease-swift),
+      color 120ms var(--ease-swift),
+      box-shadow 120ms var(--ease-swift);
+  }
+
+  .ph-seg .ph-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: clamp(0.4rem, 1.6vw, 0.85rem);
+  }
+
+  .ph-seg .ph-btn + .ph-btn {
+    border-left: 1px solid var(--td-rule);
   }
 
   .ph-btn:hover:not(:disabled),
   .ph-btn:focus-visible {
-    border-color: var(--td-accent);
+    background: var(--td-hover);
     color: var(--td-ink-bright);
+    box-shadow: inset 0 -2px 0 var(--td-accent);
   }
 
   .ph-btn[aria-pressed="true"] {
     background: var(--td-accent);
-    border-color: var(--td-accent);
     color: var(--td-ground);
-    font-weight: 700;
+    box-shadow: 0 0 0.9rem var(--td-glow);
   }
 
   .ph-btn:disabled {
-    opacity: 0.4;
+    border: 1px dashed var(--td-rule-soft);
+    color: var(--td-muted);
     cursor: not-allowed;
   }
 
+  @media (pointer: coarse) {
+    .ph-btn {
+      min-height: 2.75rem;
+    }
+  }
+
   .ph-figure {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
     margin: 0;
   }
 
+  /* The plot row flexes with the matched panel height; axis rows are fixed so scrubbing never moves them. */
   .ph-scope-grid {
+    flex: 1 1 auto;
     display: grid;
-    grid-template-columns: 2.1rem minmax(0, 1fr);
-    row-gap: 0.35rem;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    grid-template-rows: minmax(clamp(14rem, 42vw, 19rem), 1fr) 1.5rem;
+    column-gap: 0.4rem;
+    row-gap: 0.3rem;
   }
 
   .ph-yaxis,
   .ph-screen,
   .ph-xaxis {
     position: relative;
+    font-family: var(--font-mono);
   }
 
   .ph-yaxis span {
     position: absolute;
-    right: 0.45rem;
+    right: 0.25rem;
     transform: translateY(-50%);
-    font-size: 0.7rem;
-    color: var(--td-faint);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--td-muted);
+  }
+
+  .ph-yaxis .ph-tick-yes {
+    color: var(--td-pos);
+  }
+
+  .ph-yaxis .ph-tick-no {
+    color: var(--td-neg);
   }
 
   .ph-screen {
-    height: clamp(12rem, 29vw, 17.5rem);
-    border: 1px solid var(--td-rule-soft);
+    min-height: 0;
+    border: 1px solid var(--td-frame);
     background: var(--td-ground);
+    box-shadow: inset 0 0 2rem var(--td-rule-soft);
     overflow: hidden;
   }
 
+  /* Out of flow: the SVG's viewBox ratio must not size the row it is measured from (bind:clientHeight). */
   .ph-screen svg {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
   }
 
+  /* Zone fills carry the Yes / Not yet / No reading; hatch angles differ so they separate without relying on tone alone. */
+  .ph-fill-yes {
+    fill: url(#ph-hatch-yes);
+  }
+
+  .ph-fill-no {
+    fill: url(#ph-hatch-no);
+  }
+
+  .ph-hatch-yes {
+    stroke: var(--td-pos-soft);
+    stroke-width: 1;
+  }
+
+  .ph-hatch-no {
+    stroke: var(--td-neg-soft);
+    stroke-width: 1;
+  }
+
   .ph-band {
     fill: var(--td-neu-wash);
+  }
+
+  .ph-gridline-minor {
+    stroke: var(--td-rule-soft);
+    stroke-width: 1;
+    opacity: 0.45;
   }
 
   .ph-gridline {
@@ -949,35 +1221,68 @@
   }
 
   .ph-threshold-yes {
-    stroke: var(--td-pos-soft);
-    stroke-width: 1;
-    stroke-dasharray: 4 4;
+    stroke: var(--td-pos);
+    stroke-opacity: 0.85;
+    stroke-width: 1.25;
+    stroke-dasharray: 5 4;
   }
 
   .ph-threshold-no {
-    stroke: var(--td-neg-soft);
-    stroke-width: 1;
-    stroke-dasharray: 4 4;
+    stroke: var(--td-neg);
+    stroke-opacity: 0.85;
+    stroke-width: 1.25;
+    stroke-dasharray: 5 4;
   }
 
   .ph-trace-glow {
-    stroke: var(--td-glow);
-    stroke-width: 5.5;
+    stroke-width: 7;
     stroke-linecap: round;
+  }
+
+  .ph-trace-glow-yes {
+    stroke: var(--td-pos-soft);
+  }
+
+  .ph-trace-glow-mid {
+    stroke: var(--td-neu-soft);
+  }
+
+  .ph-trace-glow-no {
+    stroke: var(--td-neg-soft);
   }
 
   .ph-trace {
-    stroke: var(--td-accent);
-    stroke-width: 1.75;
+    stroke-width: 2;
     stroke-linecap: round;
   }
 
-  .ph-dot {
-    fill: var(--td-accent);
+  .ph-trace-yes {
+    stroke: var(--td-pos);
+  }
+
+  .ph-trace-mid {
+    stroke: var(--td-neu);
+  }
+
+  .ph-trace-no {
+    stroke: var(--td-neg);
+  }
+
+  .ph-dot-yes {
+    fill: var(--td-pos);
+  }
+
+  .ph-dot-mid {
+    fill: var(--td-neu);
+  }
+
+  .ph-dot-no {
+    fill: var(--td-neg);
   }
 
   .ph-dot-latest {
-    fill: var(--td-ink-bright);
+    stroke: var(--td-ink-bright);
+    stroke-width: 1.4;
   }
 
   .ph-cursor {
@@ -986,40 +1291,17 @@
     stroke-dasharray: 3 3;
   }
 
+  .ph-dot-halo {
+    fill: none;
+    stroke: var(--td-verdict, var(--td-accent));
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+  }
+
   .ph-dot-active {
     fill: var(--td-ground);
-    stroke: var(--td-ink-bright);
+    stroke: var(--td-verdict, var(--td-ink-bright));
     stroke-width: 2;
-  }
-
-  .ph-zone-tags {
-    position: absolute;
-    inset: 0 0.55rem 0 auto;
-    pointer-events: none;
-    font-size: 0.75rem;
-  }
-
-  .ph-zone-tag {
-    position: absolute;
-    right: 0;
-    white-space: nowrap;
-    padding-inline: 0.25rem;
-    background: var(--td-ground);
-  }
-
-  .ph-zone-yes {
-    color: var(--td-pos);
-    transform: translateY(-120%);
-  }
-
-  .ph-zone-mid {
-    color: var(--td-neu);
-    transform: translateY(-50%);
-  }
-
-  .ph-zone-no {
-    color: var(--td-neg);
-    transform: translateY(25%);
   }
 
   .ph-hit {
@@ -1036,146 +1318,244 @@
 
   .ph-xaxis {
     grid-column: 2;
-    height: 1.35rem;
   }
 
   .ph-xaxis span {
     position: absolute;
+    top: 0.2rem;
     transform: translateX(-50%);
-    font-size: 0.7rem;
-    color: var(--td-faint);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--td-muted);
     white-space: nowrap;
   }
 
-  .ph-scrub-bar {
+  /* Zone key sits under the plot, so no label ever overlaps the trace. */
+  .ph-legend {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.6rem 1.25rem;
-    margin-top: 0.85rem;
+    gap: 0.35rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--ph-caption);
+    color: var(--td-muted);
+    font-family: var(--font-mono);
+  }
+
+  .ph-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ph-sw {
+    flex: none;
+    width: 1.2rem;
+    height: 0.75rem;
+    border: 1px solid;
+  }
+
+  .ph-sw-yes {
+    border-color: var(--td-pos);
+    background: repeating-linear-gradient(45deg, var(--td-pos-soft) 0 1px, transparent 1px 4px);
+  }
+
+  .ph-sw-mid {
+    border-color: var(--td-neu);
+    background: var(--td-neu-wash);
+  }
+
+  .ph-sw-no {
+    border-color: var(--td-neg);
+    background: repeating-linear-gradient(-45deg, var(--td-neg-soft) 0 1px, transparent 1px 3px);
+  }
+
+  .ph-scrub-bar {
+    display: grid;
+    gap: 0.7rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--td-rule-soft);
     font-size: var(--ph-caption);
   }
 
+  /* Three cells in both states, each one line, so the readout keeps one height while scrubbing. */
   .ph-readout {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.45rem 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--td-rule);
+    background: var(--td-ground);
+  }
+
+  .ph-cell {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.45rem 0.75rem;
+    font-family: var(--font-mono);
+  }
+
+  .ph-cell + .ph-cell {
+    border-left: 1px solid var(--td-rule);
+  }
+
+  .ph-k {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--td-muted);
   }
 
-  .ph-readout strong {
+  .ph-v {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 600;
     color: var(--td-ink-bright);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .ph-readout .ph-read-yes {
-    color: var(--td-pos);
+    color: var(--td-pos-ink, var(--td-pos));
   }
 
   .ph-readout .ph-read-mid {
-    color: var(--td-neu);
+    color: var(--td-neu-ink, var(--td-neu));
   }
 
   .ph-readout .ph-read-no {
-    color: var(--td-neg);
+    color: var(--td-neg-ink, var(--td-neg));
   }
 
-  .ph-back {
-    border: 1px solid var(--td-rule);
-    background: var(--td-ground);
+  .ph-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin: 0;
+    font-size: 0.75rem;
     color: var(--td-muted);
-    padding: 0.1rem 0.45rem;
-    font: inherit;
-    font-size: var(--ph-caption);
-    cursor: pointer;
-    transition:
-      border-color 140ms var(--ease-swift),
-      color 140ms var(--ease-swift);
+    font-family: var(--font-mono);
   }
 
-  .ph-back:hover,
-  .ph-back:focus-visible {
-    border-color: var(--td-accent);
-    color: var(--td-accent);
+  .ph-keys span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
   }
 
-  /* Evidence log */
+  /* Evidence terminal: command row (filters · search · sort), then the table. */
   .ph-tools {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
+    gap: 0.6rem;
+    margin: 1rem 0;
     font-size: var(--ph-caption);
+    font-family: var(--font-mono);
   }
 
   .ph-chips {
+    flex: 0 1 auto;
+  }
+
+  .ph-field {
     display: flex;
-    gap: 0.3rem;
-    flex-wrap: wrap;
-  }
-
-  .ph-grep,
-  .ph-sort {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2rem;
-    padding: 0 0.55rem;
-    border: 1px solid var(--td-rule);
-    background: var(--td-surface);
-    color: var(--td-faint);
-    transition: border-color 140ms var(--ease-swift);
-  }
-
-  .ph-grep:focus-within,
-  .ph-sort:focus-within {
-    border-color: var(--td-accent);
+    align-items: stretch;
+    min-height: 2.25rem;
+    border: 1px solid var(--td-frame);
+    background: var(--td-ground);
+    color: var(--td-ink);
+    transition:
+      box-shadow 120ms var(--ease-swift),
+      border-color 120ms var(--ease-swift);
   }
 
   .ph-grep {
-    margin-left: auto;
+    flex: 1 1 14rem;
   }
 
-  .ph-grep input,
-  .ph-sort select {
-    background: transparent;
+  .ph-sort {
+    flex: 0 1 15rem;
+  }
+
+  /* The inner control drops its own ring; the whole field gets one clear outline instead. */
+  .ph-field:focus-within {
+    border-color: var(--td-accent);
+    outline: 2px solid var(--td-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0.9rem var(--td-glow);
+  }
+
+  .ph-field > span {
+    display: flex;
+    align-items: center;
+    flex: none;
+    padding: 0 0.7rem;
+    border-right: 1px solid var(--td-rule);
+    background: var(--td-raised);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--td-muted);
+  }
+
+  /* Prompt glyph for the search command; the second declaration gives it an empty accessible name where supported. */
+  .ph-grep > span::before {
+    content: ">";
+    content: ">" / "";
+    margin-right: 0.45rem;
+    color: var(--td-accent);
+  }
+
+  .ph-field input,
+  .ph-field select {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0.7rem;
     border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--td-ink);
     font: inherit;
+    font-size: 0.875rem;
     outline: none;
   }
 
-  .ph-sort select option {
+  .ph-field input {
+    caret-color: var(--td-accent);
+  }
+
+  .ph-field input::placeholder {
+    color: var(--td-muted);
+    opacity: 1;
+  }
+
+  .ph-field select {
+    cursor: pointer;
+  }
+
+  .ph-field select option {
     background: var(--td-ground);
     color: var(--td-ink);
-  }
-
-  .ph-grep input {
-    width: 11.5rem;
-  }
-
-  .ph-grep input::placeholder {
-    color: var(--td-faint);
   }
 
   .ph-cols,
   .ph-row {
     display: grid;
-    grid-template-columns: 6.4rem 4.8rem minmax(0, 1fr) 4rem 4.6rem;
-    align-items: baseline;
-    gap: 0.75rem;
+    grid-template-columns: 6.5rem 5.5rem minmax(0, 1fr) 4.5rem 5.5rem;
+    align-items: center;
+    column-gap: 1rem;
   }
 
   .ph-cols {
-    padding: 0.45rem 0.6rem;
-    border-top: 1px solid var(--td-rule);
-    border-bottom: 1px solid var(--td-rule);
-    font-size: var(--ph-caption);
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--td-frame);
+    background: var(--td-raised);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--td-muted);
+    font-family: var(--font-mono);
   }
 
   .ph-cols .num,
@@ -1188,55 +1568,93 @@
     list-style: none;
     margin: 0;
     padding: 0;
+    border: 1px solid var(--td-rule);
+    border-top: 0;
   }
 
+  .ph-list li:last-child .ph-row {
+    border-bottom: 0;
+  }
+
+  /* Row colors run through two variables so the whole row can invert on hover/focus without per-child overrides. */
   .ph-row {
+    --row-ink: var(--td-ink);
+    --row-dim: var(--td-muted);
     width: 100%;
-    padding: 0.62rem 0.6rem;
+    padding: 0.7rem 0.85rem;
     border: 0;
     border-bottom: 1px solid var(--td-rule-soft);
+    border-radius: 0;
     background: transparent;
-    color: inherit;
+    color: var(--row-ink);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: background-color 110ms var(--ease-swift);
+    transition:
+      background-color 110ms var(--ease-swift),
+      color 110ms var(--ease-swift);
   }
 
   .ph-row:hover,
   .ph-row:focus-visible {
-    background: var(--td-hover);
+    --row-ink: var(--td-ground);
+    --row-dim: color-mix(in oklch, var(--td-ground) 82%, var(--td-accent));
+    background: var(--td-accent);
+  }
+
+  /* Accent-colored focus rings vanish on the accent fill, so the focused row gets a ground-colored one inside. */
+  .ph-row:focus-visible {
+    outline: 2px dashed var(--td-ground);
+    outline-offset: -5px;
   }
 
   .ph-date {
-    color: var(--td-muted);
+    color: var(--row-dim);
     font-size: var(--ph-caption);
     white-space: nowrap;
+    font-family: var(--font-mono);
   }
 
+  /* Sentiment reads by glyph + outline style as well as tone: + solid, · dashed, − hatched. */
   .ph-sent {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
     width: fit-content;
-    padding: 0 0.35rem;
+    min-width: 4.4rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid currentColor;
     font-size: var(--ph-caption);
+    font-weight: 700;
     white-space: nowrap;
-    border: 1px solid transparent;
+    font-family: var(--font-mono);
   }
 
   .ph-sent-pos {
-    color: var(--td-pos);
+    color: var(--td-pos-ink, var(--td-pos));
+    background: var(--td-pos-wash);
   }
 
   .ph-sent-neu {
-    color: var(--td-neu);
+    color: var(--td-neu-ink, var(--td-neu));
+    border-style: dashed;
   }
 
   .ph-sent-neg {
-    color: var(--td-neg);
-    border-color: var(--td-neg-soft);
+    color: var(--td-neg-ink, var(--td-neg));
+    background: repeating-linear-gradient(-45deg, var(--td-neg-soft) 0 1px, transparent 1px 4px);
+  }
+
+  /* On the inverted row the badge becomes a ground-colored chip that keeps its own tone. */
+  .ph-row:hover .ph-sent,
+  .ph-row:focus-visible .ph-sent {
+    background: var(--td-ground);
   }
 
   .ph-title {
+    display: grid;
+    gap: 0.15rem;
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -1244,19 +1662,21 @@
   .ph-title strong {
     font-family: var(--font-sans);
     font-size: 1rem;
-    font-weight: 400;
-    color: var(--td-ink);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--row-ink);
   }
 
   .ph-title small {
-    margin-left: 0.55rem;
-    color: var(--td-faint);
     font-size: 0.75rem;
+    color: var(--row-dim);
+    font-family: var(--font-mono);
   }
 
   .ph-num {
-    color: var(--td-muted);
-    font-size: var(--ph-caption);
+    color: var(--row-ink);
+    font-size: 0.875rem;
+    font-family: var(--font-mono);
   }
 
   .ph-mob-k {
@@ -1268,38 +1688,93 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding-top: 0.8rem;
+    padding-top: 0.9rem;
+    font-family: var(--font-mono);
     font-size: var(--ph-caption);
-    color: var(--td-faint);
+    color: var(--td-muted);
+  }
+
+  .ph-pager .ph-btn {
+    min-width: 6.5rem;
+    border: 1px solid var(--td-frame);
   }
 
   .ph-empty {
     margin: 0;
-    padding: 1.5rem 0;
+    padding: 1.5rem 0.85rem;
+    border: 1px dashed var(--td-rule);
     color: var(--td-muted);
   }
 
-  /* Methodology */
+  /* Methodology: same framed panel as the instruments; the summary is a full-width bar that inverts on hover/focus. */
   .ph-method {
     scroll-margin-top: 6rem;
-    border-top: 1px solid var(--td-rule);
-    padding-top: 0.85rem;
   }
 
   .ph-method summary {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    list-style: none;
     cursor: pointer;
     color: var(--td-accent);
+    font-family: var(--td-display);
     font-size: 1rem;
-    font-weight: 600;
-    width: fit-content;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color 120ms var(--ease-swift),
+      color 120ms var(--ease-swift);
+  }
+
+  .ph-method summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ph-method summary:hover,
+  .ph-method summary:focus-visible {
+    background: var(--td-accent);
+    color: var(--td-ground);
+  }
+
+  .ph-method summary:focus-visible {
+    outline: 2px dashed var(--td-ground);
+    outline-offset: -5px;
+  }
+
+  .ph-caret {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-left: 0.5rem solid currentColor;
+    border-block: 0.3rem solid transparent;
+    transition: transform 120ms var(--ease-swift);
+  }
+
+  .ph-method[open] .ph-caret {
+    transform: rotate(90deg);
+  }
+
+  .ph-method[open] summary {
+    border-bottom: 1px solid var(--td-rule);
+  }
+
+  .ph-method summary code {
+    margin-left: auto;
+    font: 400 var(--ph-caption) var(--font-mono);
+    letter-spacing: 0;
+    text-transform: none;
+    color: inherit;
   }
 
   .ph-method-body {
-    margin-top: 0.75rem;
     display: grid;
-    gap: 0.55rem;
-    max-width: 66ch;
-    color: var(--td-muted);
+    gap: 0.7rem;
+    max-width: 70ch;
+    padding: 1rem 0.9rem 1.25rem;
+    color: var(--td-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.65;
@@ -1309,45 +1784,51 @@
     margin: 0;
   }
 
-  .ph-method summary code {
-    margin-left: 0.5em;
-    font: 400 var(--ph-caption) var(--font-mono);
+  /* Footer: dashed rule echoes the header leader. */
+  .ph-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--td-rule);
+    font-size: var(--ph-caption);
     color: var(--td-muted);
   }
 
-  /* Footer */
-  .ph-footer {
-    border-top: 1px solid var(--td-rule-soft);
-    padding-top: 0.9rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    font-size: var(--ph-caption);
-    color: var(--td-faint);
+  .ph-foot-meta {
+    display: grid;
+    gap: 0.25rem;
   }
 
   .ph-footer strong {
+    font-family: var(--font-mono);
     color: var(--td-accent);
   }
 
   .ph-footer nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem 1rem;
+    gap: 0.3rem 0.6rem;
+    font-family: var(--font-mono);
   }
 
   .ph-footer a {
+    padding: 0.2rem 0.45rem;
     color: var(--td-muted);
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    transition: color 140ms var(--ease-swift);
+    transition:
+      background-color 120ms var(--ease-swift),
+      color 120ms var(--ease-swift);
   }
 
   .ph-footer a:hover,
   .ph-footer a:focus-visible {
-    color: var(--td-accent);
+    background: var(--td-accent);
+    color: var(--td-ground);
+    text-decoration: none;
   }
 
   :is(a, button, input, select, summary):focus-visible {
@@ -1360,16 +1841,13 @@
     display: none;
   }
 
-  :global(html.fx-off) .ph-verdict {
-    text-shadow: none;
-  }
-
   :global(html.fx-off) .ph-btn,
   :global(html.fx-off) .ph-row,
   :global(html.fx-off) .ph-link,
-  :global(html.fx-off) .ph-back,
-  :global(html.fx-off) .ph-grep,
-  :global(html.fx-off) .ph-sort,
+  :global(html.fx-off) .ph-brand,
+  :global(html.fx-off) .ph-field,
+  :global(html.fx-off) .ph-method summary,
+  :global(html.fx-off) .ph-caret,
   :global(html.fx-off) .ph-footer a {
     transition: none;
   }
@@ -1379,16 +1857,13 @@
       display: none;
     }
 
-    .ph-verdict {
-      text-shadow: none;
-    }
-
     .ph-btn,
     .ph-row,
     .ph-link,
-    .ph-back,
-    .ph-grep,
-    .ph-sort,
+    .ph-brand,
+    .ph-field,
+    .ph-method summary,
+    .ph-caret,
     .ph-footer a {
       transition: none;
     }
@@ -1399,37 +1874,27 @@
       display: none;
     }
 
-    .ph-hero {
-      align-items: flex-start;
+    .ph-leader {
+      display: none;
     }
 
-    .ph-hero-right {
-      text-align: left;
-    }
-
-    .ph-grep {
-      margin-left: 0;
-      width: 100%;
-    }
-
-    .ph-grep input {
-      width: 100%;
-    }
-
+    .ph-chips,
+    .ph-grep,
     .ph-sort {
-      width: 100%;
-      justify-content: space-between;
+      flex: 1 1 100%;
     }
 
     .ph-cols {
       display: none;
     }
 
+    /* Title leads on its own line; date, sentiment and counts wrap beneath it. */
     .ph-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem 0.65rem;
-      padding-inline: 0.25rem;
+      align-items: center;
+      gap: 0.4rem 0.85rem;
+      padding-inline: 0.65rem;
     }
 
     .ph-title {
@@ -1437,20 +1902,134 @@
       order: -1;
     }
 
-    .ph-title small {
-      display: block;
-      margin-left: 0;
-      margin-top: 0.15rem;
-    }
-
     .ph-num {
       text-align: left;
-      font-size: var(--ph-caption);
     }
 
     .ph-mob-k {
       display: inline;
-      color: var(--td-faint);
+      color: var(--row-dim);
+    }
+
+    /* Count on its own line, buttons share the row below, so nothing exceeds 320px. */
+    .ph-pager {
+      flex-wrap: wrap;
+    }
+
+    .ph-pager span {
+      order: -1;
+      flex-basis: 100%;
+    }
+
+    .ph-pager .ph-btn {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* One cell per line, label left and value right, so the readout height is identical in both states. */
+    .ph-readout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ph-cell {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .ph-cell + .ph-cell {
+      border-left: 0;
+      border-top: 1px solid var(--td-rule);
+    }
+
+    .ph-v {
+      text-align: right;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .ph-btn {
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+    }
+
+    .ph-seg .ph-btn {
+      padding-inline: 0.3rem;
+    }
+
+    .ph-method summary code {
+      display: none;
+    }
+  }
+
+  /* Forced colors drop backgrounds, so each inverse or filled state keeps an outline. */
+  @media (forced-colors: active) {
+    .ph-row:hover,
+    .ph-row:focus-visible,
+    .ph-btn[aria-pressed="true"],
+    .ph-method summary:hover,
+    .ph-method summary:focus-visible,
+    .ph-footer a:hover,
+    .ph-footer a:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* Print: ink on paper, static layout, no controls; backgrounds forced on so meter fills and title strips survive. */
+  @media print {
+    .ph-page {
+      --td-ground: #fff;
+      --td-surface: #fff;
+      --td-raised: #eee;
+      --td-ink: #000;
+      --td-ink-bright: #000;
+      --td-muted: #333;
+      --td-faint: #555;
+      --td-accent: #000;
+      --td-frame: #000;
+      --td-rule: #666;
+      --td-rule-soft: #999;
+      --td-hover: #eee;
+      --td-glow: transparent;
+      --td-bloom: none;
+      --td-hatch: #999;
+      --td-pos: #000;
+      --td-neu: #000;
+      --td-neg: #000;
+      --td-pos-ink: #000;
+      --td-neu-ink: #000;
+      --td-neg-ink: #000;
+      --td-pos-soft: #888;
+      --td-neu-soft: #888;
+      --td-neg-soft: #888;
+      --td-pos-wash: #ddd;
+      --td-neu-wash: #eee;
+      --td-neg-wash: #ccc;
+      min-height: 0;
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .ph-panel {
+      box-shadow: none;
+      outline: 0;
+      break-inside: avoid;
+    }
+
+    .ph-row {
+      break-inside: avoid;
+    }
+
+    .ph-nav,
+    .ph-leader,
+    .ph-ranges,
+    .ph-tools,
+    .ph-pager,
+    .ph-keys,
+    .ph-hit {
+      display: none;
     }
   }
 </style>

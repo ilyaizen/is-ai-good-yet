@@ -205,7 +205,7 @@
 
     /* v1.2 phosphor ramp (NEW) — monochrome green display derived from the lime hue.
        Dark theme carries the design; light theme falls back to existing surfaces. */
-    --phosphor-bright: oklch(0.55 0.16 141.5);
+    --phosphor-bright: oklch(0.49 0.16 141.5);
     --phosphor-beam: var(--palette-lime-light);
     --phosphor-text: var(--palette-gray-800);
     --phosphor-muted: var(--palette-gray-700);
@@ -222,6 +222,10 @@
        all three tones carry equal weight in light mode. */
     --phosphor-amber: oklch(0.5 0.11 85);
     --phosphor-red: oklch(0.45 0.16 26);
+
+    /* No bloom on light paper; a green halo reads as dirt there. */
+    --phosphor-display: "Share Tech Mono", "IBM Plex Mono", ui-monospace, monospace;
+    --phosphor-bloom: none;
   }
 
   /* =========================================================
@@ -342,7 +346,7 @@
     --phosphor-faint: oklch(0.45 0.07 140.85);
     --phosphor-border: oklch(0.68 0.18 140.85 / 0.35);
     --phosphor-glow: oklch(0.68 0.18 140.85 / 0.3);
-    --phosphor-screen: oklch(0.07 0.012 140.85);
+    --phosphor-screen: oklch(0.055 0.01 140.85);
     --phosphor-scanline: oklch(0 0 0 / 0.38);
     --phosphor-vignette: oklch(0 0 0 / 0.55);
     --phosphor-flicker: oklch(0.68 0.18 140.85 / 0.018);
@@ -351,6 +355,10 @@
        --palette-destructive-dark with trimmed chroma to sit on the phosphor screen. */
     --phosphor-amber: oklch(0.78 0.13 85);
     --phosphor-red: oklch(0.64 0.19 24);
+
+    /* Tight core halo plus one soft falloff, not a haze. */
+    --phosphor-bloom:
+      0 0 0.05em color-mix(in oklch, var(--phosphor-bright) 60%, transparent), 0 0 0.42em var(--phosphor-glow);
   }
 
   /* V1.2 Phosphor Scope — strictly derived from phosphor tokens above. */
@@ -370,9 +378,17 @@
     --td-glow: var(--phosphor-glow);
     --td-scrim: color-mix(in oklch, var(--phosphor-screen) 78%, transparent);
     --td-scanline: var(--phosphor-scanline);
+    --td-display: var(--phosphor-display);
+    --td-bloom: var(--phosphor-bloom);
+    --td-frame: color-mix(in oklch, var(--phosphor-beam) 58%, transparent);
+    --td-hatch: color-mix(in oklch, var(--phosphor-beam) 26%, transparent);
     --td-pos: var(--phosphor-bright);
     --td-neu: var(--phosphor-amber);
     --td-neg: var(--phosphor-red);
+    /* Small-text/AA derivatives; dark keeps the full phosphor tone, light darkens for contrast on paper. */
+    --td-pos-ink: var(--td-pos);
+    --td-neu-ink: var(--td-neu);
+    --td-neg-ink: var(--td-neg);
     /* Tone derivatives: -soft for threshold lines, badge borders, and glow;
        -wash for zone fills. */
     --td-pos-soft: color-mix(in oklch, var(--td-pos) 30%, transparent);
@@ -381,5 +397,13 @@
     --td-neu-wash: color-mix(in oklch, var(--td-neu) 9%, transparent);
     --td-neg-soft: color-mix(in oklch, var(--td-neg) 30%, transparent);
     --td-neg-wash: color-mix(in oklch, var(--td-neg) 9%, transparent);
+  }
+
+  /* Light paper needs darker semantic text tones to keep small labels at WCAG AA. */
+  html:not(.dark) body.v12,
+  html:not(.dark) .dir-phosphor {
+    --td-pos-ink: color-mix(in oklch, var(--td-pos) 78%, black);
+    --td-neu-ink: color-mix(in oklch, var(--td-neu) 78%, black);
+    --td-neg-ink: color-mix(in oklch, var(--td-neg) 78%, black);
   }
 }

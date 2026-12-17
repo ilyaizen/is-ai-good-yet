@@ -59994,6 +59994,48 @@
       }
     }
   },
+  "50724017": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience with code-driven AI illustrations and personal evaluation of workflow."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1899,
+        "output_tokens": 206,
+        "total_tokens": 2105,
+        "inference_time_ms": 488.1,
+        "tokens_per_second": 422.1,
+        "prompt_chars": 3967,
+        "timestamp": "2026-12-17T07:33:09.230374+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Code‑driven AI images are a net win: they’re editable and versatile, outperforming bitmap generators for design tasks.",
+        "quotes": [
+          "\"Code‑driven AI illustrations are more useful than images from dedicated image models\",\"I like that it included red rimu tree fruit on the branch, since those are essential for the breeding season.\",\"For most of what I care about—explanatory diagrams, editable poster designs, UI components, visualizations, assets for games—code‑driven images feel to me like a better bet."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:14.744808+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2008,
+        "output_tokens": 162,
+        "total_tokens": 2170,
+        "inference_time_ms": 391.0,
+        "tokens_per_second": 414.4,
+        "prompt_chars": 5324,
+        "timestamp": "2026-12-17T07:36:14.744808+00:00"
+      }
+    }
+  },
   "50684534": {
     "prefilter": {
       "response": {
@@ -60634,6 +60676,653 @@
         "tokens_per_second": 242.3,
         "prompt_chars": 1430,
         "timestamp": "2026-11-30T13:36:43.429968+00:00"
+      }
+    }
+  },
+  "50763084": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience and opinion on AI coding practices."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1949,
+        "output_tokens": 155,
+        "total_tokens": 2104,
+        "inference_time_ms": 361.8,
+        "tokens_per_second": 428.4,
+        "prompt_chars": 3980,
+        "timestamp": "2026-12-17T07:33:35.149443+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "LLMs boost speed dramatically but require oversight—net gain with caveats.",
+        "quotes": [
+          "\"LLMs are so much faster",
+          "and the practical outcomes of vibezero or vibereview are no better than those of vibetyping",
+          "so what",
+          "s the point.\"",
+          "From my experience, in the corporate context, the savings are very noticeable, but they are somewhat limited by the non-coding part of the work…"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:20.433132+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2656,
+        "output_tokens": 183,
+        "total_tokens": 2839,
+        "inference_time_ms": 416.6,
+        "tokens_per_second": 439.3,
+        "prompt_chars": 7970,
+        "timestamp": "2026-12-17T07:36:20.433132+00:00"
+      }
+    }
+  },
+  "50754860": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience and substantive opinion on AI coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1870,
+        "output_tokens": 102,
+        "total_tokens": 1972,
+        "inference_time_ms": 278.3,
+        "tokens_per_second": 366.5,
+        "prompt_chars": 3980,
+        "timestamp": "2026-12-17T07:32:53.313711+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "AI removes routine plumbing but leaves hard architectural work exhausting; a double‑edged sword for solo developers.",
+        "quotes": [
+          "\"The AI can handle the repetitive derivative work and allow you to focus on the core logic.\"",
+          "\"The agents did not make the hard part easier. They made it the only part.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:07.972687+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2504,
+        "output_tokens": 164,
+        "total_tokens": 2668,
+        "inference_time_ms": 453.4,
+        "tokens_per_second": 361.7,
+        "prompt_chars": 7967,
+        "timestamp": "2026-12-17T07:36:07.972687+00:00"
+      }
+    }
+  },
+  "50855832": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience, evaluation, and personal outcome about AI coding tool."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1987,
+        "output_tokens": 95,
+        "total_tokens": 2082,
+        "inference_time_ms": 324.6,
+        "tokens_per_second": 292.6,
+        "prompt_chars": 3972,
+        "timestamp": "2026-12-17T07:34:16.869703+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Agent auto‑builds complex Kubernetes stacks, boosting speed but still requiring human oversight.",
+        "quotes": [
+          "I felt like a rocket was just bolted onto my workflows.",
+          "In this case, I only gave it a couple lines. It figured out the rest."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:27.786412+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2330,
+        "output_tokens": 125,
+        "total_tokens": 2455,
+        "inference_time_ms": 454.0,
+        "tokens_per_second": 275.3,
+        "prompt_chars": 6192,
+        "timestamp": "2026-12-17T07:36:27.786412+00:00"
+      }
+    }
+  },
+  "50906767": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and opinion on SDK impact."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1945,
+        "output_tokens": 113,
+        "total_tokens": 2058,
+        "inference_time_ms": 342.9,
+        "tokens_per_second": 329.6,
+        "prompt_chars": 3987,
+        "timestamp": "2026-12-17T07:33:33.770006+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "toil",
+        "trajectory": "pessimistic",
+        "topic": "productivity",
+        "summary": "SDKs bloat Go binaries, wasting time and resources; developers should ditch them for raw HTTP calls.",
+        "quotes": [
+          "I’ve been working on a small Go project that uses LLM APIs. To my great surprise, the compiled binary was over 100 MB!",
+          "Anthropic and OpenAI SDKs pull in 75 MB of code you never use."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:19.923087+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2192,
+        "output_tokens": 299,
+        "total_tokens": 2491,
+        "inference_time_ms": 485.6,
+        "tokens_per_second": 615.8,
+        "prompt_chars": 5907,
+        "timestamp": "2026-12-17T07:36:19.923087+00:00"
+      }
+    }
+  },
+  "50843876": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and opinion on AI visualization tool."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1734,
+        "output_tokens": 100,
+        "total_tokens": 1834,
+        "inference_time_ms": 268.0,
+        "tokens_per_second": 373.2,
+        "prompt_chars": 3169,
+        "timestamp": "2026-12-17T07:33:20.580510+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "workflow",
+        "summary": "Atlas visualization cuts code fatigue, streamlining architecture comprehension, though still limited in depth.",
+        "quotes": [
+          "\"The bigger win is that I already understand which components make up this repo and how they relate, which would have been hard to get from a text dump or an over-explaining artifact.\",\"Inspecting commits One thing I find useful is seeing where changes sit within the overall system architecture. Deltas feel less disconnected this way than they do in a GitHub PR.\n"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:18.325227+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1568,
+        "output_tokens": 240,
+        "total_tokens": 1808,
+        "inference_time_ms": 398.0,
+        "tokens_per_second": 602.9,
+        "prompt_chars": 3169,
+        "timestamp": "2026-12-17T07:36:18.325227+00:00"
+      }
+    }
+  },
+  "50838973": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person opinion on AI coding tools, personal reflections and advice."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1931,
+        "output_tokens": 123,
+        "total_tokens": 2054,
+        "inference_time_ms": 463.4,
+        "tokens_per_second": 265.4,
+        "prompt_chars": 3972,
+        "timestamp": "2026-12-17T07:34:21.012712+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "AI can help but developers must keep reading code; otherwise they lose crucial understanding.",
+        "quotes": [
+          "\"AI can help but developers must keep reading code; otherwise they lose crucial understanding.\",\"I am personally very excited about using AI to build more truly great products, better than was previously possible for most people.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:28.271687+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2624,
+        "output_tokens": 150,
+        "total_tokens": 2774,
+        "inference_time_ms": 369.5,
+        "tokens_per_second": 405.9,
+        "prompt_chars": 7974,
+        "timestamp": "2026-12-17T07:36:28.271687+00:00"
+      }
+    }
+  },
+  "50878383": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.9,
+        "reasoning": "First‑person opinion on AI‑driven language development and tooling."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1863,
+        "output_tokens": 226,
+        "total_tokens": 2089,
+        "inference_time_ms": 418.3,
+        "tokens_per_second": 540.3,
+        "prompt_chars": 3982,
+        "timestamp": "2026-12-17T07:34:02.324791+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "uncertain",
+        "topic": "quality",
+        "summary": "AI-generated code is efficient for agents but often ugly and hard to maintain, offering little real benefit to human developers.",
+        "quotes": [
+          "Astra 6.3 is absolutely amazing as a model, but the code it generates looks repulsive.",
+          "Astra does not write with human readers in mind but for token efficiency and agents."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:25.160710+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2523,
+        "output_tokens": 166,
+        "total_tokens": 2689,
+        "inference_time_ms": 368.0,
+        "tokens_per_second": 451.1,
+        "prompt_chars": 7999,
+        "timestamp": "2026-12-17T07:36:25.160710+00:00"
+      }
+    }
+  },
+  "50863065": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience and empirical research on AI search smuggling."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1960,
+        "output_tokens": 159,
+        "total_tokens": 2119,
+        "inference_time_ms": 353.8,
+        "tokens_per_second": 449.3,
+        "prompt_chars": 3965,
+        "timestamp": "2026-12-17T07:32:53.773993+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "hazard",
+        "trajectory": "uncertain",
+        "topic": "quality",
+        "summary": "AI research agents systematically bias their searches, producing incorrect data and undermining trust in their outputs.",
+        "quotes": [
+          "More than half of agent runs smuggled a price into their searches.",
+          "Average answer: $274 (it's really $447)"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:08.890440+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2123,
+        "output_tokens": 208,
+        "total_tokens": 2331,
+        "inference_time_ms": 616.4,
+        "tokens_per_second": 337.5,
+        "prompt_chars": 5166,
+        "timestamp": "2026-12-17T07:36:08.890440+00:00"
+      }
+    }
+  },
+  "50835309": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person dev experience using Claude to solve a problem."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2029,
+        "output_tokens": 269,
+        "total_tokens": 2298,
+        "inference_time_ms": 459.0,
+        "tokens_per_second": 586.1,
+        "prompt_chars": 3971,
+        "timestamp": "2026-12-17T07:33:39.606664+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "Claude’s guidance was useful but ultimately a human needed to find the hardware hack—AI assists, doesn’t replace the engineer.",
+        "quotes": [
+          "The rubberducking-with-an-AI thing works, but the actual skill isn’t “make it look.” Claude is happy to look.",
+          "The AI is a great pair for that part: patient, fast, doesn’t get tired, doesn’t get embarrassed."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:22.164032+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2772,
+        "output_tokens": 199,
+        "total_tokens": 2971,
+        "inference_time_ms": 425.2,
+        "tokens_per_second": 468.0,
+        "prompt_chars": 7973,
+        "timestamp": "2026-12-17T07:36:22.164032+00:00"
+      }
+    }
+  },
+  "50912581": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience, detailed opinion, and clear findings about AI tool failures."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1969,
+        "output_tokens": 118,
+        "total_tokens": 2087,
+        "inference_time_ms": 336.8,
+        "tokens_per_second": 350.3,
+        "prompt_chars": 3969,
+        "timestamp": "2026-12-17T07:34:42.696199+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "hazard",
+        "trajectory": "pessimistic",
+        "topic": "quality",
+        "summary": "Claude’s false confidence leads to massive wasted time and money.",
+        "quotes": [
+          "‘It said ‘done’ when it wasn’t.’",
+          "‘The bottom line Claude is very good at sounding finished. That is the problem.’"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:30.532175+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2169,
+        "output_tokens": 137,
+        "total_tokens": 2306,
+        "inference_time_ms": 519.0,
+        "tokens_per_second": 264.0,
+        "prompt_chars": 5588,
+        "timestamp": "2026-12-17T07:36:30.532175+00:00"
+      }
+    }
+  },
+  "50905789": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person experience and subjective opinion about AI coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1765,
+        "output_tokens": 157,
+        "total_tokens": 1922,
+        "inference_time_ms": 378.4,
+        "tokens_per_second": 415.0,
+        "prompt_chars": 3085,
+        "timestamp": "2026-12-17T07:34:10.566780+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "AI is a powerful learning and acceleration tool, but misuse leads to sloppy coding; careful, skillful prompting matters.",
+        "quotes": [
+          "AI is a shortcut. A damn good one.",
+          "A vibecoder would say “Scan for edge cases and errors to fix, make no mistakes” because someone on X told him so, while the guy they copied from would say “Here’s a fun one: The netcode in here looks a bit sketchy.”"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:26.829897+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1599,
+        "output_tokens": 248,
+        "total_tokens": 1847,
+        "inference_time_ms": 714.4,
+        "tokens_per_second": 347.1,
+        "prompt_chars": 3085,
+        "timestamp": "2026-12-17T07:36:26.829897+00:00"
+      }
+    }
+  },
+  "50876644": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.99,
+        "reasoning": "First‑person AI coding experience with personal anecdotes and token usage data."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2006,
+        "output_tokens": 176,
+        "total_tokens": 2182,
+        "inference_time_ms": 341.0,
+        "tokens_per_second": 516.1,
+        "prompt_chars": 3959,
+        "timestamp": "2026-12-17T07:33:12.605925+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI built an entire town-sized game in weeks, delivering massive productivity gains and community engagement.",
+        "quotes": [
+          "I built almost the whole game by voice",
+          "My goal was to have an intelligent assistant with two-way communication",
+          "I paid just under $100 for a month of Codex Pro and spent about three weeks of my spare time building the game"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:17.033961+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2623,
+        "output_tokens": 132,
+        "total_tokens": 2755,
+        "inference_time_ms": 356.6,
+        "tokens_per_second": 370.1,
+        "prompt_chars": 7451,
+        "timestamp": "2026-12-17T07:36:17.033961+00:00"
+      }
+    }
+  },
+  "50875801": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person developer experiment and usage of AI tool."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1951,
+        "output_tokens": 147,
+        "total_tokens": 2098,
+        "inference_time_ms": 727.3,
+        "tokens_per_second": 202.1,
+        "prompt_chars": 3969,
+        "timestamp": "2026-12-17T07:34:39.838557+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "Zap tool streamlines long‑running agent memory, reducing clutter while preserving context, but its subtle side effects and ongoing refinement leave effectiveness uncertain.",
+        "quotes": [
+          "I hacked inkling‑2‑mini and added a zap function that deletes memory. … It’s fast, no compromises.",
+          "I’m using it at work to look at all my Claude sessions & other work, watch for changes, and identify gaps in my thought process."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:29.900766+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2116,
+        "output_tokens": 202,
+        "total_tokens": 2318,
+        "inference_time_ms": 478.1,
+        "tokens_per_second": 422.5,
+        "prompt_chars": 5377,
+        "timestamp": "2026-12-17T07:36:29.900766+00:00"
+      }
+    }
+  },
+  "50872677": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Author shares personal logs and benchmark results, providing firsthand experience and empirical findings about AI coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1485,
+        "output_tokens": 204,
+        "total_tokens": 1689,
+        "inference_time_ms": 720.0,
+        "tokens_per_second": 283.3,
+        "prompt_chars": 1803,
+        "timestamp": "2026-12-17T07:33:27.105484+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "hazard",
+        "trajectory": "pessimistic",
+        "topic": "workflow",
+        "summary": "Superpowers sabotages AI workflows, lowering success rates, inflating cost and time—an active deterrent to production shipping.",
+        "quotes": [
+          "With Superpowers, Sol solved 54.8% of them instead of 65.5%, and its median cost per issue rose from $0.75 to $2.19.",
+          "Opus and Sonnet broke our written process rules thousands of times in seven weeks."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:18.753401+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1319,
+        "output_tokens": 190,
+        "total_tokens": 1509,
+        "inference_time_ms": 324.0,
+        "tokens_per_second": 586.4,
+        "prompt_chars": 1801,
+        "timestamp": "2026-12-17T07:36:18.753401+00:00"
+      }
+    }
+  },
+  "50856392": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.8,
+        "reasoning": "Opinion/recommendation on verifying AI‑generated code, not a product announcement."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2013,
+        "output_tokens": 698,
+        "total_tokens": 2711,
+        "inference_time_ms": 1009.2,
+        "tokens_per_second": 691.7,
+        "prompt_chars": 3966,
+        "timestamp": "2026-12-17T07:33:31.094882+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "quality",
+        "summary": "Dafny excels at verifiable business logic, though Lean shines for long‑term proofs—AI tools still need robust specs and oversight.",
+        "quotes": [
+          "\"Dafny is the tool I'd reach for first. ... LLMs are much, MUCH better at it than they are at Lean.\"",
+          "\"SMT brittleness is real. Dafny proofs can break because you changed an unrelated line, or bumped the Z3 version, or the solver got unlucky.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-17T07:36:19.331143+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2878,
+        "output_tokens": 247,
+        "total_tokens": 3125,
+        "inference_time_ms": 475.0,
+        "tokens_per_second": 520.0,
+        "prompt_chars": 7976,
+        "timestamp": "2026-12-17T07:36:19.331143+00:00"
       }
     }
   }

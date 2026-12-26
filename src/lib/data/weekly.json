@@ -2578,29 +2578,43 @@
   {
     "week": "2026-W50",
     "weekStart": "2026-12-07",
-    "verdictScore": 69.42,
+    "verdictScore": 69.43,
     "verdict": "YES",
     "articleCount": 471,
     "rawSentiment": 0,
     "positiveCount": 275,
     "neutralCount": 85,
     "negativeCount": 111,
-    "positiveContribution": 35419.12,
-    "negativeContribution": -15599.46,
-    "neutralContribution": -4725.46
+    "positiveContribution": 35424.43,
+    "negativeContribution": -15601.03,
+    "neutralContribution": -4725.68
   },
   {
     "week": "2026-W51",
     "weekStart": "2026-12-14",
-    "verdictScore": 68.98,
+    "verdictScore": 69.43,
     "verdict": "YES",
-    "articleCount": 470,
+    "articleCount": 453,
     "rawSentiment": 0,
-    "positiveCount": 273,
-    "neutralCount": 84,
-    "negativeCount": 113,
-    "positiveContribution": 35113.89,
-    "negativeContribution": -15789.28,
-    "neutralContribution": -4691.7
+    "positiveCount": 266,
+    "neutralCount": 82,
+    "negativeCount": 105,
+    "positiveContribution": 33608.98,
+    "negativeContribution": -14795.31,
+    "neutralContribution": -4481.08
+  },
+  {
+    "week": "2026-W52",
+    "weekStart": "2026-12-21",
+    "verdictScore": 71.4,
+    "verdict": "YES",
+    "articleCount": 456,
+    "rawSentiment": 0,
+    "positiveCount": 271,
+    "neutralCount": 83,
+    "negativeCount": 102,
+    "positiveContribution": 34544.74,
+    "negativeContribution": -13834.0,
+    "neutralContribution": -4761.9
   }
 ]

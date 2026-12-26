@@ -61325,5 +61325,564 @@
         "timestamp": "2026-12-17T07:36:19.331143+00:00"
       }
     }
+  },
+  "51002442": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Personal experience, opinion, and detailed usage of Claude for XSS audit."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1690,
+        "output_tokens": 128,
+        "total_tokens": 1818,
+        "inference_time_ms": 366.5,
+        "tokens_per_second": 349.3,
+        "prompt_chars": 2597,
+        "timestamp": "2026-12-26T17:42:22.116783+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "uncertain",
+        "topic": "quality",
+        "summary": "Claude struggles with full security audits; helpful for applications but unreliable for deep XSS checks.",
+        "quotes": [
+          "\"Claude won't finish an XSS audit on my own website without “Defense Access\"",
+          "\"It looks like it can tell you what places in the code are vulnerable as long as you don't ask it to generate exploit scripts."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:48.906837+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1524,
+        "output_tokens": 218,
+        "total_tokens": 1742,
+        "inference_time_ms": 620.7,
+        "tokens_per_second": 351.2,
+        "prompt_chars": 2597,
+        "timestamp": "2026-12-26T17:45:48.906837+00:00"
+      }
+    }
+  },
+  "51004292": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.8,
+        "reasoning": "Opinionated analysis on AI coding impact on architecture, no product announcement or tutorial."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1787,
+        "output_tokens": 324,
+        "total_tokens": 2111,
+        "inference_time_ms": 583.0,
+        "tokens_per_second": 555.8,
+        "prompt_chars": 3974,
+        "timestamp": "2026-12-26T17:44:17.053739+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "optimistic",
+        "topic": "quality",
+        "summary": "AI coding shifts focus from line style to architecture; well‑structured systems stay vital, but mismanaged boundaries still cause hidden debt.",
+        "quotes": [
+          "\"When AI coding agents write almost every line of code, it is fair to ask whether coupling, coding standards, and system design still matter at all.\"",
+          "\"AI coding agents dropped the cost of building complex abstractions close to zero, so spinning up extra layers, helper factories, and message buses takes minutes.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:02.763492+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2313,
+        "output_tokens": 210,
+        "total_tokens": 2523,
+        "inference_time_ms": 529.0,
+        "tokens_per_second": 397.0,
+        "prompt_chars": 7823,
+        "timestamp": "2026-12-26T17:46:02.763492+00:00"
+      }
+    }
+  },
+  "50965110": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person experience with coding workflow and tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1967,
+        "output_tokens": 129,
+        "total_tokens": 2096,
+        "inference_time_ms": 296.1,
+        "tokens_per_second": 435.7,
+        "prompt_chars": 3971,
+        "timestamp": "2026-12-26T17:42:43.601401+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "workflow",
+        "summary": "Blinds-friendly coding setup shows AI‑free workflow can be efficient, with thoughtful screen‑reader tweaks and minimal automation.",
+        "quotes": [
+          "I have mine set to \"some\", with one concession to the fact that I write software for a living. I've told it to read braces.",
+          "NVDA reads each line and plays a tone whose pitch depends on how far indented the line is."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:52.736417+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2780,
+        "output_tokens": 177,
+        "total_tokens": 2957,
+        "inference_time_ms": 606.9,
+        "tokens_per_second": 291.6,
+        "prompt_chars": 7973,
+        "timestamp": "2026-12-26T17:45:52.736417+00:00"
+      }
+    }
+  },
+  "51051727": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.9,
+        "reasoning": "First-person \"we built\" and outcome story qualify as developer experience."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1797,
+        "output_tokens": 306,
+        "total_tokens": 2103,
+        "inference_time_ms": 785.3,
+        "tokens_per_second": 389.7,
+        "prompt_chars": 3993,
+        "timestamp": "2026-12-26T17:43:41.128879+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI‑powered platform dramatically cuts engineering cycle time, catching critical supply‑chain gaps early and accelerating dashboard delivery.",
+        "quotes": [
+          "Within weeks of launch, the platform caught an unflagged, multi‑unit chiller shortfall ahead of a major campus build",
+          "Teams can move from an operational idea to working dashboards, automated alerts, and custom workflows significantly faster than traditional engineering cycles"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:00.768133+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2203,
+        "output_tokens": 311,
+        "total_tokens": 2514,
+        "inference_time_ms": 673.0,
+        "tokens_per_second": 462.1,
+        "prompt_chars": 6898,
+        "timestamp": "2026-12-26T17:46:00.768133+00:00"
+      }
+    }
+  },
+  "51050198": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.97,
+        "reasoning": "First-person experience and subjective evaluation of LLM tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1924,
+        "output_tokens": 150,
+        "total_tokens": 2074,
+        "inference_time_ms": 349.3,
+        "tokens_per_second": 429.4,
+        "prompt_chars": 3934,
+        "timestamp": "2026-12-26T17:43:56.914916+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "uncertain",
+        "topic": "quality",
+        "summary": "LLM useful for small tasks, but introduces bugs, security holes, and massive review overhead.",
+        "quotes": [
+          "\"LLM best when grug already know answer but just lazy or forget exact spelling\"",
+          "\"LLM write authentication code, forget edge case where token expire\"",
+          "\"LLM code look right but not quite right… look like real thing but when grug reach for it, just splash\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:02.101107+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2658,
+        "output_tokens": 213,
+        "total_tokens": 2871,
+        "inference_time_ms": 558.4,
+        "tokens_per_second": 381.4,
+        "prompt_chars": 7971,
+        "timestamp": "2026-12-26T17:46:02.101107+00:00"
+      }
+    }
+  },
+  "51053272": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First-person narrative with personal experience and opinion on using AI for coding."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2021,
+        "output_tokens": 142,
+        "total_tokens": 2163,
+        "inference_time_ms": 334.4,
+        "tokens_per_second": 424.7,
+        "prompt_chars": 3975,
+        "timestamp": "2026-12-26T17:43:08.669372+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude and GPT-6 dramatically accelerated Natalie’s rewrite, boosting speed and quality, though still needing human oversight.",
+        "quotes": [
+          "\"GPT-6 fixed numerous bugs, both in correctness and in performance, and made the project objectively better in every way.\",\"Now Natalie is nearing something I’d consider using to ship software.\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:58.251855+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2638,
+        "output_tokens": 121,
+        "total_tokens": 2759,
+        "inference_time_ms": 354.0,
+        "tokens_per_second": 341.8,
+        "prompt_chars": 7477,
+        "timestamp": "2026-12-26T17:45:58.251855+00:00"
+      }
+    }
+  },
+  "50990964": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.85,
+        "reasoning": "Contains first‑person developer experience and research findings on AI‑assisted game development."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1844,
+        "output_tokens": 507,
+        "total_tokens": 2351,
+        "inference_time_ms": 784.5,
+        "tokens_per_second": 646.3,
+        "prompt_chars": 3964,
+        "timestamp": "2026-12-26T17:44:17.974250+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "OpenAI’s GPT‑Ada slashes prototyping time, enabling rapid, parallel creative iterations for game studios and filmmakers.",
+        "quotes": [
+          "In four hours, it had created the geometry and textures, set up the nested geometry collection for Chaos Physics, and animated the duck.",
+          "We’re getting to a point where there are no more crazy ideas. There are only ideas we haven’t tried yet."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:03.342311+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2480,
+        "output_tokens": 156,
+        "total_tokens": 2636,
+        "inference_time_ms": 483.2,
+        "tokens_per_second": 322.8,
+        "prompt_chars": 7971,
+        "timestamp": "2026-12-26T17:46:03.342311+00:00"
+      }
+    }
+  },
+  "51030851": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.9,
+        "reasoning": "Contains empirical study with clear findings on AI coding effectiveness."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1911,
+        "output_tokens": 199,
+        "total_tokens": 2110,
+        "inference_time_ms": 388.2,
+        "tokens_per_second": 512.6,
+        "prompt_chars": 3975,
+        "timestamp": "2026-12-26T17:42:41.834705+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "evaluation",
+        "summary": "Neon shines in real‑world teamwork, reducing frustration and repeated instructions, though Opus still outperforms it on linting and UI polish.",
+        "quotes": [
+          "Users on Neon were less frustrated, corrected Devin less, and shipped more work: task completion rose 4.8%, and sessions with a merged PR increased 4.4%.",
+          "Neon leaves a clear trail of what just happened and what is still in flight; a Bot that stops without writing anything down looks stalled, even when it made the right call."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:52.043970+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2659,
+        "output_tokens": 200,
+        "total_tokens": 2859,
+        "inference_time_ms": 650.4,
+        "tokens_per_second": 307.5,
+        "prompt_chars": 7965,
+        "timestamp": "2026-12-26T17:45:52.043970+00:00"
+      }
+    }
+  },
+  "50999769": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.6,
+        "reasoning": "Contains first‑person opinion on AI coding era, qualifying as substantive developer perspective."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1898,
+        "output_tokens": 667,
+        "total_tokens": 2565,
+        "inference_time_ms": 944.8,
+        "tokens_per_second": 706.0,
+        "prompt_chars": 3981,
+        "timestamp": "2026-12-26T17:42:29.171343+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "magic",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "Claude 100% code output, single engineer builds complex systems—game‑changing productivity.",
+        "quotes": [
+          "‘Today it’s nearly 100%’, I haven’t…",
+          "‘It takes less prompting to write a program today than it did a year ago.’"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:50.757505+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2536,
+        "output_tokens": 148,
+        "total_tokens": 2684,
+        "inference_time_ms": 503.2,
+        "tokens_per_second": 294.1,
+        "prompt_chars": 7980,
+        "timestamp": "2026-12-26T17:45:50.757505+00:00"
+      }
+    }
+  },
+  "51057654": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Opinion piece with first‑person perspective and cost analysis of AI coding tools."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1925,
+        "output_tokens": 195,
+        "total_tokens": 2120,
+        "inference_time_ms": 434.9,
+        "tokens_per_second": 448.4,
+        "prompt_chars": 3965,
+        "timestamp": "2026-12-26T17:43:48.732047+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "uncertain",
+        "topic": "workflow",
+        "summary": "Token‑heavy AI workflows waste budget; focus on verification and reuse for practical gains.",
+        "quotes": [
+          "\"Swarm and software factories cost a thousand times the budget of a normal dev\"",
+          "\"Verification over volume. Tests, types, lint rules and deterministic checks\""
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:01.445662+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2651,
+        "output_tokens": 185,
+        "total_tokens": 2836,
+        "inference_time_ms": 561.2,
+        "tokens_per_second": 329.6,
+        "prompt_chars": 7980,
+        "timestamp": "2026-12-26T17:46:01.445662+00:00"
+      }
+    }
+  },
+  "51025439": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Provides empirical findings on AI tool effectiveness (patch rates, time to fix)."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1841,
+        "output_tokens": 417,
+        "total_tokens": 2258,
+        "inference_time_ms": 660.0,
+        "tokens_per_second": 631.8,
+        "prompt_chars": 3974,
+        "timestamp": "2026-12-26T17:44:21.479153+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "mixed",
+        "trajectory": "optimistic",
+        "topic": "quality",
+        "summary": "OSS Scanner increases patching speed but still relies on human triage and suffers from report noise.",
+        "quotes": [
+          "“Within two weeks of the scanner’s first reports on October 15, maintainers patched as many high- and critical‑severity vulnerabilities as they had in the preceding six months of our manual reporting.”",
+          "“Some maintainers also found our reports too long, or the first batch too large for a small team of volunteers to handle.”"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:04.200359+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2469,
+        "output_tokens": 256,
+        "total_tokens": 2725,
+        "inference_time_ms": 618.0,
+        "tokens_per_second": 414.3,
+        "prompt_chars": 7970,
+        "timestamp": "2026-12-26T17:46:04.200359+00:00"
+      }
+    }
+  },
+  "50971112": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "Author shares personal opinion and cost analysis of Claude API."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1968,
+        "output_tokens": 159,
+        "total_tokens": 2127,
+        "inference_time_ms": 423.7,
+        "tokens_per_second": 375.3,
+        "prompt_chars": 3976,
+        "timestamp": "2026-12-26T17:42:27.018151+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "pessimistic",
+        "topic": "evaluation",
+        "summary": "Claude API is overpriced; switch to cheaper, higher‑intelligence alternatives.",
+        "quotes": [
+          "Anthropic’s models are expensive… every other Claude model is being beaten on cost and intelligence by something else.",
+          "If you’re paying API rates for Anthropic models… consider switching."
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:45:50.139764+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2014,
+        "output_tokens": 267,
+        "total_tokens": 2281,
+        "inference_time_ms": 577.4,
+        "tokens_per_second": 462.4,
+        "prompt_chars": 5035,
+        "timestamp": "2026-12-26T17:45:50.139764+00:00"
+      }
+    }
+  },
+  "50981622": {
+    "prefilter": {
+      "response": {
+        "category": "AI_DISCOURSE",
+        "confidence": 0.95,
+        "reasoning": "First‑person perspective, personal opinion, and cited research findings about AI impact."
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 1920,
+        "output_tokens": 208,
+        "total_tokens": 2128,
+        "inference_time_ms": 369.3,
+        "tokens_per_second": 563.2,
+        "prompt_chars": 3978,
+        "timestamp": "2026-12-26T17:44:38.975591+00:00"
+      }
+    },
+    "sentiment": {
+      "response": {
+        "utility": "tool",
+        "trajectory": "optimistic",
+        "topic": "productivity",
+        "summary": "AI turns engineers into kitchen chefs: boosts productivity but still needs human taste and oversight.",
+        "quotes": [
+          "‘With AI, every individual becomes almost a manager of agents.’",
+          "‘Agents get things wrong, and somebody has to catch it.’"
+        ],
+        "model": "openai/gpt-oss-20b",
+        "analyzed_at": "2026-12-26T17:46:06.480345+00:00"
+      },
+      "metrics": {
+        "model": "openai/gpt-oss-20b",
+        "input_tokens": 2416,
+        "output_tokens": 185,
+        "total_tokens": 2601,
+        "inference_time_ms": 527.3,
+        "tokens_per_second": 350.8,
+        "prompt_chars": 7176,
+        "timestamp": "2026-12-26T17:46:06.480850+00:00"
+      }
+    }
   }
 }
